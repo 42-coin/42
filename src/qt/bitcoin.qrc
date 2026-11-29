@@ -56,5 +56,10 @@
         <file alias="en">${bitcoin_en_qm}</file>
         <file alias="ru">${bitcoin_ru_qm}</file>
         <file alias="uk">${bitcoin_uk_qm}</file>
+        <file alias="de">${bitcoin_de_qm}</file>
+        <file alias="es">${bitcoin_es_qm}</file>
+        <file alias="pt">${bitcoin_pt_qm}</file>
+        <file alias="fr">${bitcoin_fr_qm}</file>
+        <file alias="it">${bitcoin_it_qm}</file>
     </qresource>
 </RCC>

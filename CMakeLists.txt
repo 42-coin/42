@@ -216,11 +216,21 @@ set(generic_sources
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/locale/bitcoin_en.ts ${CMAKE_BINARY_DIR}/bitcoin_en.ts COPYONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/locale/bitcoin_ru.ts ${CMAKE_BINARY_DIR}/bitcoin_ru.ts COPYONLY)
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/locale/bitcoin_uk.ts ${CMAKE_BINARY_DIR}/bitcoin_uk.ts COPYONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/locale/bitcoin_de.ts ${CMAKE_BINARY_DIR}/bitcoin_de.ts COPYONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/locale/bitcoin_es.ts ${CMAKE_BINARY_DIR}/bitcoin_es.ts COPYONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/locale/bitcoin_pt.ts ${CMAKE_BINARY_DIR}/bitcoin_pt.ts COPYONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/locale/bitcoin_fr.ts ${CMAKE_BINARY_DIR}/bitcoin_fr.ts COPYONLY)
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/locale/bitcoin_it.ts ${CMAKE_BINARY_DIR}/bitcoin_it.ts COPYONLY)
 
 # Create translations to be used in bitcoin.qrc
 qt5_add_translation(bitcoin_en_qm ${CMAKE_BINARY_DIR}/bitcoin_en.ts)
 qt5_add_translation(bitcoin_ru_qm ${CMAKE_BINARY_DIR}/bitcoin_ru.ts)
 qt5_add_translation(bitcoin_uk_qm ${CMAKE_BINARY_DIR}/bitcoin_uk.ts)
+qt5_add_translation(bitcoin_de_qm ${CMAKE_BINARY_DIR}/bitcoin_de.ts)
+qt5_add_translation(bitcoin_es_qm ${CMAKE_BINARY_DIR}/bitcoin_es.ts)
+qt5_add_translation(bitcoin_pt_qm ${CMAKE_BINARY_DIR}/bitcoin_pt.ts)
+qt5_add_translation(bitcoin_fr_qm ${CMAKE_BINARY_DIR}/bitcoin_fr.ts)
+qt5_add_translation(bitcoin_it_qm ${CMAKE_BINARY_DIR}/bitcoin_it.ts)
 
 configure_file(${CMAKE_CURRENT_SOURCE_DIR}/src/qt/bitcoin.qrc ${CMAKE_BINARY_DIR}/bitcoin.qrc)
 
