@@ -115,7 +115,16 @@ double KernelRecord::getProbToMintStake(double difficulty, int timeOffset) const
     //return target * coinAge / pow(static_cast<double>(2), 256);
     bool fStakeWeightV2 = IsStakeWeightV2(GetAdjustedTime() + timeOffset);
     int64_t nMinAge = fStakeWeightV2 ? nStakeMinAgeV2 : nStakeMinAge;
-    int64_t Weight = (min((GetAdjustedTime() - nTime) + timeOffset, (int64_t)(nMinAge+nStakeMaxAge)) - nMinAge);
+    // Below the minimum age the kernel has zero weight: CheckStakeKernelHash()
+    // rejects it with a min age violation, so it can never stake.  Without
+    // this clamp Weight went negative and the table showed negative
+    // probabilities (v1: nStakeMinAge is 42 hours on mainnet).
+    int64_t nAge = (GetAdjustedTime() - nTime) + timeOffset;
+    if (nAge < nMinAge)
+        return 0.0;
+    int64_t Weight = min(nAge - nMinAge, (int64_t)nStakeMaxAge);
+    if (Weight < 0)
+        return 0.0;
     // Probability per second, computed exactly like the consensus target of
     // CheckStakeKernelHash(): the kernel weight is value*age in coin-hours
     // (v2) or coin-days (v1), and a kernel hits when
@@ -128,6 +137,13 @@ double KernelRecord::getProbToMintStake(double difficulty, int timeOffset) const
     // displayed as 0% although consensus gives it real weight.
     int64_t nWeightUnit = fStakeWeightV2 ? nOneHour : nOneDay;
     double coinAge = (double)nValue * Weight / ((double)COIN * nWeightUnit);
+    if (!fStakeWeightV2)
+    {
+        // v1 consensus quantizes the weight to whole coin-days
+        // (GetStakeWeightBN(): integer division by COIN and nOneDay), so a
+        // fractional v1 coin-age carries no weight either.
+        coinAge = floor(coinAge);
+    }
     return coinAge / (pow(static_cast<double>(2), 32) * difficulty);
 }
 
