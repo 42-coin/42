@@ -520,6 +520,19 @@ void CoinControlDialog::updateLabels(WalletModel *model, QWidget* dialog)
         {
             nChange = nAmount - nPayFee - nPayAmount;
 
+            // Mirror CWallet::CreateTransaction(): a leftover smaller than
+            // the fee itself (or 10 satoshis) is folded into the fee instead
+            // of creating a dust change output.  This keeps the Coin Control
+            // fee estimate and the "after fee" amount consistent with the
+            // real transaction - sending the "after fee" amount back leaves
+            // no 1-2 satoshi change.  Folding also removes the change output
+            // from the byte estimate (same KB bucket as the real tx).
+            if (nChange > 0 && nChange < max(nPayFee, (int64_t)(10 * MIN_TX_FEE)))
+            {
+                nPayFee += nChange;
+                nChange = 0;
+            }
+
             if (nChange == 0)
                 nBytes -= 34;
         }

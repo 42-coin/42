@@ -2338,6 +2338,17 @@ bool CWallet::CreateTransaction(const std::vector<std::pair<CScript, int64_t> >&
                 }
 
                 int64_t nChange = nValueIn - nValue - nFeeRet;
+                // A leftover smaller than the fee itself (or 10 satoshis at
+                // the very least) is not worth a change output: fold it into
+                // the fee, which is burned anyway.  Otherwise sending the
+                // exact "after fee" amount from Coin Control leaves a
+                // 1-2 satoshi dust change behind, because the estimated fee
+                // sits one KB bucket above the exact post-signing fee.
+                if (nChange > 0 && nChange < std::max(nFeeRet, (int64_t)(10 * MIN_TX_FEE)))
+                {
+                    nFeeRet += nChange;
+                    nChange = 0;
+                }
                 if (nChange > 0)
                 {
                     // Fill a vout to ourself
