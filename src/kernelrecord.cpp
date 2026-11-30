@@ -39,6 +39,25 @@ vector<KernelRecord> KernelRecord::decomposeOutput(const CWallet *wallet, const 
         {
             CTxOut txOut = wtx.vout[nOut];
             if( wallet->IsMine(txOut) ) {
+                // Mirror the staker's coin selection (miner.cpp): show only
+                // inputs that can actually take part in stake generation.
+                // Before the falcon zone only pay-to-public-key and
+                // pay-to-address kernels are eligible; inside the zone only
+                // strict falcon coins are (all EC kernels are rejected by
+                // CreateCoinStake), so the PoS tab always stays in sync with
+                // what the staker can really pick.
+                txnouttype whichType;
+                std::vector<valtype> vSolutions;
+                if (!Solver(txOut.scriptPubKey, whichType, vSolutions))
+                    continue;
+                if (IsFalconZoneActive((int64_t)GetAdjustedTime()))
+                {
+                    if (whichType != TX_SCRIPTHASH || !wallet->IsFalconCoin(txOut))
+                        continue;
+                }
+                else if (whichType != TX_PUBKEY && whichType != TX_PUBKEYHASH)
+                    continue;
+
                 CBitcoinAddress addrStore;
                 std::string addrStr;
 
