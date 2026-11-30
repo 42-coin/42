@@ -30,7 +30,7 @@ static const int DATABASE_VERSION = 70507;
 // network protocol versioning
 //
 
-static const int PROTOCOL_VERSION = 60019;
+static const int PROTOCOL_VERSION = 60020;
 
 // earlier versions not supported and disconnected
 static const int MIN_PROTO_VERSION = 209;
@@ -41,10 +41,10 @@ static const int CADDR_TIME_VERSION = 31402;
 
 // only request blocks from nodes outside this range of versions
 static const int NOBLKS_VERSION_START = 60002;
-static const int NOBLKS_VERSION_END = 60006;
+static const int NOBLKS_VERSION_END = 60018;
 
 #define DISPLAY_VERSION_MAJOR       0
-#define DISPLAY_VERSION_MINOR       12
+#define DISPLAY_VERSION_MINOR       13
 #define DISPLAY_VERSION_REVISION    0
 
 #endif
