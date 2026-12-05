@@ -159,6 +159,24 @@ Value getbestblockhash(const Array& params, bool fHelp)
     return hashBestChain.GetHex();
 }
 
+Value getblockchaininfo(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() != 0)
+        throw runtime_error(
+            "getblockchaininfo\n"
+            "Returns an object containing various state info regarding block chain processing.");
+
+    Object obj;
+    obj.push_back(Pair("chain",          fTestNet ? "test" : "main"));
+    obj.push_back(Pair("blocks",         (int)nBestHeight));
+    obj.push_back(Pair("bestblockhash",  hashBestChain.GetHex()));
+    obj.push_back(Pair("difficulty",     GetDifficulty()));
+    // ppcoin analogue of Bitcoin Core's chainwork
+    obj.push_back(Pair("chaintrust",     pindexBest->nChainTrust.GetHex()));
+    obj.push_back(Pair("moneysupply",    ValueFromAmount(pindexBest->nMoneySupply)));
+    return obj;
+}
+
 Value getblockcount(const Array& params, bool fHelp)
 {
     if (fHelp || params.size() != 0)
@@ -213,6 +231,24 @@ Value getrawmempool(const Array& params, bool fHelp)
         a.push_back(hash.ToString());
 
     return a;
+}
+
+Value getmempoolinfo(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() != 0)
+        throw runtime_error(
+            "getmempoolinfo\n"
+            "Returns details on the active state of the TX memory pool.");
+
+    LOCK(mempool.cs);
+    size_t nBytes = 0;
+    for (const auto& entry : mempool.mapTx)
+        nBytes += GetSerializeSize(entry.second, SER_NETWORK, PROTOCOL_VERSION);
+
+    Object obj;
+    obj.push_back(Pair("size",  (int64_t)mempool.mapTx.size()));
+    obj.push_back(Pair("bytes", (int64_t)nBytes));
+    return obj;
 }
 
 Value getblockhash(const Array& params, bool fHelp)

@@ -5,9 +5,12 @@
 #include "bitcoinrpc.h"
 #include "alert.h"
 #include "wallet.h"
+#include "init.h"
 #include "db.h"
 #include "net.h"
 #include "ntp.h"
+#include "timedata.h"
+#include "version.h"
 
 using namespace json_spirit;
 using namespace std;
@@ -21,6 +24,39 @@ Value getconnectioncount(const Array& params, bool fHelp)
 
     LOCK(cs_vNodes);
     return (int)vNodes.size();
+}
+
+Value getnetworkinfo(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() != 0)
+        throw runtime_error(
+            "getnetworkinfo\n"
+            "Returns an object containing various state info regarding P2P networking.");
+
+    proxyType proxy;
+    GetProxy(NET_IPV4, proxy);
+
+    LOCK(cs_vNodes);
+    int nConnections = vNodes.size();
+
+    Object obj;
+    obj.push_back(Pair("version",          FormatFullVersion()));
+    obj.push_back(Pair("subversion",       FormatSubVersion(CLIENT_NAME, CLIENT_VERSION, std::vector<string>())));
+    obj.push_back(Pair("protocolversion",  (int)PROTOCOL_VERSION));
+    obj.push_back(Pair("walletversion",    pwalletMain->GetVersion()));
+    obj.push_back(Pair("balance",          ValueFromAmount(pwalletMain->GetBalance())));
+    obj.push_back(Pair("blocks",           (int)nBestHeight));
+    obj.push_back(Pair("timeoffset",       GetTimeOffset()));
+    obj.push_back(Pair("connections",      nConnections));
+    obj.push_back(Pair("proxy",            (proxy.first.IsValid() ? proxy.first.ToStringIPPort() : string())));
+    obj.push_back(Pair("difficulty",       GetDifficulty()));
+    obj.push_back(Pair("testnet",          fTestNet));
+    obj.push_back(Pair("keypoololdest",    (int64_t)pwalletMain->GetOldestKeyPoolTime()));
+    obj.push_back(Pair("keypoolsize",      (int)pwalletMain->GetKeyPoolSize()));
+    obj.push_back(Pair("paytxfee",         ValueFromAmount(nTransactionFee)));
+    obj.push_back(Pair("relayfee",         ValueFromAmount(MIN_RELAY_TX_FEE)));
+    obj.push_back(Pair("errors",           GetWarnings("statusbar")));
+    return obj;
 }
 
 static void CopyNodeStats(std::vector<CNodeStats>& vstats)
