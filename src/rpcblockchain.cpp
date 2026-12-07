@@ -7,6 +7,7 @@
 #include "bitcoinrpc.h"
 #include "txdb-leveldb.h"
 #include "base58.h"
+#include <set>
 #include <boost/filesystem.hpp>
 #include <boost/iostreams/device/file.hpp>
 #include <boost/iostreams/stream.hpp>
@@ -392,11 +393,42 @@ Value getblockstats(const Array& params, bool fHelp)
 {
     if (fHelp || params.size() < 1 || params.size() > 2)
         throw runtime_error(
-            "getblockstats <hash|height>\n"
+            "getblockstats <hash|height> [stats]\n"
             "Returns aggregate statistics about a block.\n"
-            "<hash|height> is the hash or the height of the block.");
+            "<hash|height> is the hash or the height of the block.\n"
+            "[stats] is an optional array of fields to return (default: all):\n"
+            "  height, blockhash, time, txcount, total_size, total_out, total_in,\n"
+            "  totalfee, avgfee, avgfeerate, subsidy, difficulty, nextblockhash");
 
-    CBlockIndex* pblockindex;
+    static const std::set<std::string> setValidStats = {
+        "height", "blockhash", "time", "txcount", "total_size", "total_out",
+        "total_in", "totalfee", "avgfee", "avgfeerate", "subsidy",
+        "difficulty", "nextblockhash" };
+
+    bool fSelect = false;
+    std::set<std::string> setStats;
+    if (params.size() > 1)
+    {
+        if (params[1].type() != array_type)
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "stats must be an array of field names");
+        fSelect = true;
+        const Array& stats = params[1].get_array();
+        for (const Value& vStat : stats)
+        {
+            std::string strStat = vStat.get_str();
+            if (setValidStats.count(strStat) == 0)
+                throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid selected statistic " + strStat);
+            setStats.insert(strStat);
+        }
+    }
+#define PUSHSTAT(name, value) do { \
+        if (!fSelect || setStats.count(name)) \
+            result.push_back(Pair(name, value)); \
+    } while (0)
+
+    // A pure-decimal argument is a height (console/CLI arguments arrive as
+    // strings unless converted in RPCConvertValues), anything else is a hash.
+    CBlockIndex* pblockindex = NULL;
     if (params[0].type() == int_type)
     {
         int nHeight = params[0].get_int();
@@ -406,11 +438,24 @@ Value getblockstats(const Array& params, bool fHelp)
     }
     else
     {
-        uint256 hash(params[0].get_str());
-        if (mapBlockIndex.count(hash) == 0)
-            throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Block not found");
-        pblockindex = mapBlockIndex[hash];
+        std::string strParam = params[0].get_str();
+        if (!strParam.empty() && strParam.find_first_not_of("0123456789") == std::string::npos)
+        {
+            int nHeight = atoi(strParam.c_str());
+            if (nHeight < 0 || nHeight > nBestHeight)
+                throw JSONRPCError(RPC_INVALID_PARAMETER, "Block height out of range");
+            pblockindex = FindBlockByHeight(nHeight);
+        }
+        else
+        {
+            uint256 hash(strParam);
+            if (mapBlockIndex.count(hash) == 0)
+                throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Block not found");
+            pblockindex = mapBlockIndex[hash];
+        }
     }
+    if (!pblockindex)
+        throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Block not found");
 
     CBlock block;
     block.ReadFromDisk(pblockindex, true);
@@ -440,18 +485,20 @@ Value getblockstats(const Array& params, bool fHelp)
     int nSize = ::GetSerializeSize(block, SER_NETWORK, PROTOCOL_VERSION);
 
     Object result;
-    result.push_back(Pair("height",         pblockindex->nHeight));
-    result.push_back(Pair("time",           (int64_t)pblockindex->nTime));
-    result.push_back(Pair("txcount",        (int)block.vtx.size()));
-    result.push_back(Pair("total_size",     nSize));
-    result.push_back(Pair("total_out",      ValueFromAmount(nTotalOut)));
-    result.push_back(Pair("total_in",       ValueFromAmount(nTotalIn)));
-    result.push_back(Pair("totalfee",       ValueFromAmount(nTotalFee)));
-    result.push_back(Pair("avgfee",         block.vtx.size() ? ValueFromAmount(nTotalFee / (int64_t)block.vtx.size()) : ValueFromAmount(0)));
-    result.push_back(Pair("avgfeerate",     nSize ? (double)nTotalFee / (double)nSize : 0.0));
-    result.push_back(Pair("subsidy",        ValueFromAmount(pblockindex->nMint)));
-    result.push_back(Pair("difficulty",     GetDifficulty(pblockindex)));
-    result.push_back(Pair("nextblockhash",  pblockindex->pnext ? pblockindex->pnext->GetBlockHash().GetHex() : Value::null));
+    PUSHSTAT("height",         pblockindex->nHeight);
+    PUSHSTAT("blockhash",      pblockindex->GetBlockHash().GetHex());
+    PUSHSTAT("time",           (int64_t)pblockindex->nTime);
+    PUSHSTAT("txcount",        (int)block.vtx.size());
+    PUSHSTAT("total_size",     nSize);
+    PUSHSTAT("total_out",      ValueFromAmount(nTotalOut));
+    PUSHSTAT("total_in",       ValueFromAmount(nTotalIn));
+    PUSHSTAT("totalfee",       ValueFromAmount(nTotalFee));
+    PUSHSTAT("avgfee",         block.vtx.size() ? ValueFromAmount(nTotalFee / (int64_t)block.vtx.size()) : ValueFromAmount(0));
+    PUSHSTAT("avgfeerate",     nSize ? (double)nTotalFee / (double)nSize : 0.0);
+    PUSHSTAT("subsidy",        ValueFromAmount(pblockindex->nMint));
+    PUSHSTAT("difficulty",     GetDifficulty(pblockindex));
+    PUSHSTAT("nextblockhash",  pblockindex->pnext ? pblockindex->pnext->GetBlockHash().GetHex() : Value::null);
+#undef PUSHSTAT
     return result;
 }
 
