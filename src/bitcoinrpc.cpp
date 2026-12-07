@@ -273,6 +273,7 @@ static const CRPCCommand vRPCCommands[] =
     { "addredeemscript",            &addredeemscript,             false,  false },
     { "getrawmempool",              &getrawmempool,               true,   false },
     { "getblock",                   &getblock,                    false,  false },
+    { "getblockheader",             &getblockheader,              true,   false },
     { "getblockbynumber",           &getblockbynumber,            false,  false },
     { "dumpblock",                  &dumpblock,                   false,  false },
     { "dumpblockbynumber",          &dumpblockbynumber,           false,  false },

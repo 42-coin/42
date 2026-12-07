@@ -287,6 +287,52 @@ Value getblock(const Array& params, bool fHelp)
     return blockToJSON(block, pblockindex, params.size() > 1 ? params[1].get_bool() : false);
 }
 
+Value getblockheader(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() < 1 || params.size() > 2)
+        throw runtime_error(
+            "getblockheader <hash> [verbose=true]\n"
+            "If verbose is false, returns a string that is serialized, hex-encoded data for block header <hash>.\n"
+            "If verbose is true, returns an Object with information about block header <hash>.");
+
+    std::string strHash = params[0].get_str();
+    uint256 hash(strHash);
+
+    if (mapBlockIndex.count(hash) == 0)
+        throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Block not found");
+
+    CBlockIndex* pblockindex = mapBlockIndex[hash];
+
+    if (params.size() > 1 && !params[1].get_bool())
+    {
+        // Exactly the 80 raw header bytes (SER_BLOCKHEADERONLY skips vtx
+        // and the block signature)
+        CDataStream ssBlock(SER_NETWORK | SER_BLOCKHEADERONLY, PROTOCOL_VERSION);
+        ssBlock << pblockindex->GetBlockHeader();
+        return HexStr(ssBlock.begin(), ssBlock.end());
+    }
+
+    Object result;
+    result.push_back(Pair("hash",           pblockindex->GetBlockHash().GetHex()));
+    // pnext is only set along the best chain: everything else is an orphan
+    result.push_back(Pair("confirmations", pblockindex->pnext ? (int)(nBestHeight - pblockindex->nHeight + 1)
+                                : (pblockindex->GetBlockHash() == hashBestChain ? 1 : 0)));
+    result.push_back(Pair("height",         pblockindex->nHeight));
+    result.push_back(Pair("version",        pblockindex->nVersion));
+    result.push_back(Pair("merkleroot",     pblockindex->hashMerkleRoot.GetHex()));
+    result.push_back(Pair("time",           (int64_t)pblockindex->nTime));
+    result.push_back(Pair("mediantime",     (int64_t)pblockindex->GetMedianTimePast()));
+    result.push_back(Pair("nonce",          (uint64_t)pblockindex->nNonce));
+    result.push_back(Pair("bits",           HexBits(pblockindex->nBits)));
+    result.push_back(Pair("difficulty",     GetDifficulty(pblockindex)));
+    result.push_back(Pair("chaintrust",     leftTrim(pblockindex->nChainTrust.GetHex(), '0')));
+    if (pblockindex->pprev)
+        result.push_back(Pair("previousblockhash", pblockindex->pprev->GetBlockHash().GetHex()));
+    if (pblockindex->pnext)
+        result.push_back(Pair("nextblockhash", pblockindex->pnext->GetBlockHash().GetHex()));
+    return result;
+}
+
 Value getblockbynumber(const Array& params, bool fHelp)
 {
     if (fHelp || params.size() < 1 || params.size() > 2)
