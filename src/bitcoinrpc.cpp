@@ -273,6 +273,8 @@ static const CRPCCommand vRPCCommands[] =
     { "addmultisigaddress",         &addmultisigaddress,          false,  false },
     { "addredeemscript",            &addredeemscript,             false,  false },
     { "getrawmempool",              &getrawmempool,               true,   false },
+    { "gettxoutsetinfo",            &gettxoutsetinfo,             true,   false },
+    { "getrichlist",                &getrichlist,                 true,   false },
     { "getblock",                   &getblock,                    false,  false },
     { "getblockheader",             &getblockheader,              true,   false },
     { "getblockstats",              &getblockstats,               false,  false },

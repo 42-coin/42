@@ -10,6 +10,8 @@
 #include "streams.h"
 #include "version.h"
 
+#include <functional>
+
 #include <leveldb/db.h>
 #include <leveldb/write_batch.h>
 
@@ -209,6 +211,12 @@ public:
     bool WriteCheckpointPubKey(const std::string& strPubKey);
     bool ReadModifierUpgradeTime(unsigned int& nUpgradeTime);
     bool WriteModifierUpgradeTime(const unsigned int& nUpgradeTime);
+
+    // Walk every transaction index in the database, in txid order.  The
+    // callback returns false to stop the walk early; the method returns
+    // true when the walk ran to completion without a leveldb error.
+    bool WalkTxIndex(const std::function<bool (const uint256&, const CTxIndex&)>& callback);
+
     bool LoadBlockIndex();
 };
 

@@ -6,6 +6,7 @@
 #include "main.h"
 #include "bitcoinrpc.h"
 #include "txdb-leveldb.h"
+#include "base58.h"
 #include <boost/filesystem.hpp>
 #include <boost/iostreams/device/file.hpp>
 #include <boost/iostreams/stream.hpp>
@@ -451,6 +452,181 @@ Value getblockstats(const Array& params, bool fHelp)
     result.push_back(Pair("subsidy",        ValueFromAmount(pblockindex->nMint)));
     result.push_back(Pair("difficulty",     GetDifficulty(pblockindex)));
     result.push_back(Pair("nextblockhash",  pblockindex->pnext ? pblockindex->pnext->GetBlockHash().GetHex() : Value::null));
+    return result;
+}
+
+//
+// On-the-fly UTXO-set scan for gettxoutsetinfo and getrichlist.
+// There is no coins view in this codebase: unspent outputs are derived
+// from the CTxIndex records in LevelDB (vSpent entries that are still
+// null).  The whole set is walked once and the result cached, keyed by
+// the best chain tip - the UTXO set cannot change while the tip stays
+// the same, and a time cap forces a periodic refresh anyway.
+//
+#define UTXO_CACHE_SECONDS 600
+
+static CCriticalSection cs_utxocache;
+static uint256 utxoCacheBest;
+static int64_t  utxoCacheTime = 0;
+static int64_t  utxoCacheTx = 0;
+static int64_t  utxoCacheOut = 0;
+static int64_t  utxoCacheAmount = 0;
+static uint256  utxoCacheHash;
+static std::map<std::string, std::pair<int64_t, int> > utxoCacheAddresses;
+static bool     utxoCacheHasAddresses = false;
+
+static bool ScanUtxoSet(int64_t& nTransactions, int64_t& nTxouts, int64_t& nTotalAmount, uint256& hashSerialized,
+                        std::map<std::string, std::pair<int64_t, int> >* pmapAddresses)
+{
+    nTransactions = 0;
+    nTxouts = 0;
+    nTotalAmount = 0;
+    CDataStream ssHash(SER_NETWORK, PROTOCOL_VERSION);
+
+    CTxDB txdb("r");
+
+    bool fWalkOk = txdb.WalkTxIndex([&](const uint256& txid, const CTxIndex& txindex) -> bool {
+        // Anything unspent at all in this transaction?
+        bool fUnspent = false;
+        for (const CDiskTxPos& spentPos : txindex.vSpent)
+            if (spentPos.IsNull()) { fUnspent = true; break; }
+        if (!fUnspent)
+            return true;
+
+        // Only transactions with unspent outputs are read from disk
+        CTransaction tx;
+        if (!txdb.ReadDiskTx(txid, tx))
+            return true;
+
+        std::vector<std::pair<uint32_t, CTxOut> > vUnspent;
+        for (unsigned int n = 0; n < tx.vout.size(); n++)
+        {
+            if (n < txindex.vSpent.size() && !txindex.vSpent[n].IsNull())
+                continue; // spent
+            const CTxOut& txout = tx.vout[n];
+            nTxouts++;
+            nTotalAmount += txout.nValue;
+            vUnspent.push_back(std::make_pair((uint32_t)n, txout));
+            if (pmapAddresses)
+            {
+                CTxDestination dest;
+                if (ExtractDestination(txout.scriptPubKey, dest))
+                {
+                    std::pair<int64_t, int>& entry = (*pmapAddresses)[CBitcoinAddress(dest).ToString()];
+                    entry.first += txout.nValue;
+                    entry.second++;
+                }
+                // nonstandard / unparseable outputs are not attributed to any address
+            }
+        }
+
+        if (!vUnspent.empty())
+        {
+            nTransactions++;
+            // deterministic per-tx serialization for hash_serialized:
+            // txid, unspent output count, then (index, output) in order
+            ssHash << txid << (uint32_t)vUnspent.size();
+            for (const std::pair<uint32_t, CTxOut>& out : vUnspent)
+                ssHash << out.first << out.second;
+        }
+        return true;
+    });
+
+    if (!fWalkOk)
+        return false;
+
+    hashSerialized = Hash(ssHash.begin(), ssHash.end());
+    return true;
+}
+
+// Returns false on leveldb failure; on success the cache is populated and
+// can be read under cs_utxocache.
+static bool RefreshUtxoCache(bool fNeedAddresses)
+{
+    LOCK(cs_utxocache);
+    if (utxoCacheBest == hashBestChain && utxoCacheHasAddresses >= fNeedAddresses
+            && GetAdjustedTime() - utxoCacheTime < UTXO_CACHE_SECONDS)
+        return true;
+
+    int64_t nTransactions, nTxouts, nTotalAmount;
+    uint256 hashSerialized;
+    std::map<std::string, std::pair<int64_t, int> > mapAddresses;
+    if (!ScanUtxoSet(nTransactions, nTxouts, nTotalAmount, hashSerialized,
+                     fNeedAddresses ? &mapAddresses : NULL))
+        return false;
+
+    utxoCacheBest = hashBestChain;
+    utxoCacheTime = GetAdjustedTime();
+    utxoCacheTx = nTransactions;
+    utxoCacheOut = nTxouts;
+    utxoCacheAmount = nTotalAmount;
+    utxoCacheHash = hashSerialized;
+    utxoCacheHasAddresses = fNeedAddresses;
+    utxoCacheAddresses.swap(mapAddresses);
+    return true;
+}
+
+Value gettxoutsetinfo(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() != 0)
+        throw runtime_error(
+            "gettxoutsetinfo\n"
+            "Returns statistics about the unspent transaction output set.\n"
+            "Note this call may take some time on first use.");
+
+    if (!RefreshUtxoCache(false))
+        throw JSONRPCError(RPC_INTERNAL_ERROR, "UTXO set scan failed");
+
+    LOCK(cs_utxocache);
+    Object result;
+    result.push_back(Pair("height",          (int)nBestHeight));
+    result.push_back(Pair("bestblock",       hashBestChain.GetHex()));
+    result.push_back(Pair("transactions",    (int64_t)utxoCacheTx));
+    result.push_back(Pair("txouts",          (int64_t)utxoCacheOut));
+    result.push_back(Pair("hash_serialized", utxoCacheHash.GetHex()));
+    result.push_back(Pair("total_amount",    ValueFromAmount(utxoCacheAmount)));
+    return result;
+}
+
+Value getrichlist(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() > 1)
+        throw runtime_error(
+            "getrichlist [count=100]\n"
+            "Returns the addresses with the largest unspent balances.\n"
+            "Note this call may take some time on first use.");
+
+    int nCount = params.size() > 0 ? params[0].get_int() : 100;
+    if (nCount <= 0)
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid count");
+
+    if (!RefreshUtxoCache(true))
+        throw JSONRPCError(RPC_INTERNAL_ERROR, "UTXO set scan failed");
+
+    LOCK(cs_utxocache);
+    std::vector<std::pair<std::string, std::pair<int64_t, int> > > vList(utxoCacheAddresses.begin(), utxoCacheAddresses.end());
+    std::stable_sort(vList.begin(), vList.end(),
+                     [](const std::pair<std::string, std::pair<int64_t, int> >& a,
+                        const std::pair<std::string, std::pair<int64_t, int> >& b)
+                     { return a.second.first > b.second.first; });
+
+    Object result;
+    result.push_back(Pair("total_amount", ValueFromAmount(utxoCacheAmount)));
+    result.push_back(Pair("txouts",       (int64_t)utxoCacheOut));
+    result.push_back(Pair("addresses",    (int64_t)utxoCacheAddresses.size()));
+
+    Array list;
+    for (const std::pair<std::string, std::pair<int64_t, int> >& entry : vList)
+    {
+        if ((int)list.size() >= nCount)
+            break;
+        Object item;
+        item.push_back(Pair("address", entry.first));
+        item.push_back(Pair("balance", ValueFromAmount(entry.second.first)));
+        item.push_back(Pair("txouts",  entry.second.second));
+        list.push_back(item);
+    }
+    result.push_back(Pair("richlist", list));
     return result;
 }
 

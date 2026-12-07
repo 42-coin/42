@@ -577,3 +577,44 @@ bool CTxDB::LoadBlockIndex()
 
     return true;
 }
+
+bool CTxDB::WalkTxIndex(const std::function<bool (const uint256&, const CTxIndex&)>& callback)
+{
+    if (!pdb)
+        return false;
+
+    leveldb::ReadOptions roptions;
+    std::unique_ptr<leveldb::Iterator> it(pdb->NewIterator(roptions));
+
+    for (it->SeekToFirst(); it->Valid(); it->Next())
+    {
+        try
+        {
+            // Record keys are pairs ("tx", txid) serialized with
+            // serialize.h; every other key type is skipped
+            CDataStream ssKey(SER_DISK, CLIENT_VERSION);
+            ssKey.write(it->key().data(), it->key().size());
+            std::string strType;
+            uint256 txid;
+            ssKey >> strType;
+            if (strType != std::string("tx"))
+                continue;
+            ssKey >> txid;
+
+            CDataStream ssValue(SER_DISK, CLIENT_VERSION);
+            ssValue.write(it->value().data(), it->value().size());
+            CTxIndex txindex;
+            ssValue >> txindex;
+
+            if (!callback(txid, txindex))
+                return true; // stopped early by the callback
+        }
+        catch (const std::exception&)
+        {
+            // Not a transaction record (or a corrupted one) - skip it
+            continue;
+        }
+    }
+
+    return it->status().ok();
+}
