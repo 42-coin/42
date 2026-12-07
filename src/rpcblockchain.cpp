@@ -5,6 +5,7 @@
 
 #include "main.h"
 #include "bitcoinrpc.h"
+#include "txdb-leveldb.h"
 #include <boost/filesystem.hpp>
 #include <boost/iostreams/device/file.hpp>
 #include <boost/iostreams/stream.hpp>
@@ -287,6 +288,59 @@ Value getblock(const Array& params, bool fHelp)
     return blockToJSON(block, pblockindex, params.size() > 1 ? params[1].get_bool() : false);
 }
 
+Value getnetworkhashps(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() > 2)
+        throw runtime_error(
+            "getnetworkhashps [blocks=120] [height=-1]\n"
+            "Returns the estimated network hashes per second based on the last [blocks] proof-of-work blocks.\n"
+            "Pass [blocks] to override the number of blocks, -1 specifies all proof-of-work blocks.\n"
+            "Pass [height] to estimate the network speed at the time when a certain block was found.");
+
+    int nBlocks = params.size() > 0 ? params[0].get_int() : 120;
+    int nHeight = params.size() > 1 && params[1].get_int() >= 0 ? params[1].get_int() : nBestHeight;
+
+    if (nBlocks < 0 || nHeight < 0 || nHeight > nBestHeight)
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid parameter");
+
+    if (nHeight == 0 || nBlocks == 0)
+        return 0;
+
+    // Only proof-of-work blocks contribute work; measure the time between the
+    // first and the last of them (the chain also carries proof-of-stake
+    // blocks that contribute no hashing work).
+    CBlockIndex* plast = FindBlockByHeight(nHeight);
+    while (plast && !plast->IsProofOfWork())
+        plast = plast->pprev;
+    if (!plast)
+        return 0;
+
+    int64_t nLookback = nBlocks > 0 ? nBlocks : (plast->nHeight + 1);
+
+    CBlockIndex* pfirst = plast;
+    double dWork = 0;
+    int nCount = 0;
+    while (pfirst && nCount < nLookback)
+    {
+        if (pfirst->IsProofOfWork())
+        {
+            dWork += GetDifficulty(pfirst) * 4294967296.0;
+            nCount++;
+        }
+        if (nCount < nLookback)
+            pfirst = pfirst->pprev;
+    }
+
+    if (!nCount || pfirst == plast)
+        return 0;
+
+    int64_t nTimeDiff = plast->nTime - pfirst->nTime;
+    if (nTimeDiff <= 0)
+        return 0;
+
+    return dWork / nTimeDiff;
+}
+
 Value getblockheader(const Array& params, bool fHelp)
 {
     if (fHelp || params.size() < 1 || params.size() > 2)
@@ -330,6 +384,73 @@ Value getblockheader(const Array& params, bool fHelp)
         result.push_back(Pair("previousblockhash", pblockindex->pprev->GetBlockHash().GetHex()));
     if (pblockindex->pnext)
         result.push_back(Pair("nextblockhash", pblockindex->pnext->GetBlockHash().GetHex()));
+    return result;
+}
+
+Value getblockstats(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() < 1 || params.size() > 2)
+        throw runtime_error(
+            "getblockstats <hash|height>\n"
+            "Returns aggregate statistics about a block.\n"
+            "<hash|height> is the hash or the height of the block.");
+
+    CBlockIndex* pblockindex;
+    if (params[0].type() == int_type)
+    {
+        int nHeight = params[0].get_int();
+        if (nHeight < 0 || nHeight > nBestHeight)
+            throw JSONRPCError(RPC_INVALID_PARAMETER, "Block height out of range");
+        pblockindex = FindBlockByHeight(nHeight);
+    }
+    else
+    {
+        uint256 hash(params[0].get_str());
+        if (mapBlockIndex.count(hash) == 0)
+            throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Block not found");
+        pblockindex = mapBlockIndex[hash];
+    }
+
+    CBlock block;
+    block.ReadFromDisk(pblockindex, true);
+
+    CTxDB txdb("r");
+
+    // Core semantics: total_in covers every prevout of the block (the coinbase
+    // has no inputs, the coinstake carries the staked prevout), so
+    // totalfee = total_in - total_out; on this chain it can be negative for
+    // proof-of-stake blocks (the stake reward exceeds the fees) and equals the
+    // burned fees inside the falcon zone.
+    int64_t nTotalIn = 0, nTotalOut = 0;
+    for (const CTransaction& tx : block.vtx)
+    {
+        for (const CTxOut& txout : tx.vout)
+            nTotalOut += txout.nValue;
+        for (const CTxIn& txin : tx.vin)
+        {
+            CTransaction txPrev;
+            if (!txdb.ReadDiskTx(txin.prevout, txPrev))
+                throw JSONRPCError(RPC_INTERNAL_ERROR, "previous transaction not found");
+            nTotalIn += txPrev.vout[txin.prevout.n].nValue;
+        }
+    }
+    int64_t nTotalFee = nTotalIn - nTotalOut;
+
+    int nSize = ::GetSerializeSize(block, SER_NETWORK, PROTOCOL_VERSION);
+
+    Object result;
+    result.push_back(Pair("height",         pblockindex->nHeight));
+    result.push_back(Pair("time",           (int64_t)pblockindex->nTime));
+    result.push_back(Pair("txcount",        (int)block.vtx.size()));
+    result.push_back(Pair("total_size",     nSize));
+    result.push_back(Pair("total_out",      ValueFromAmount(nTotalOut)));
+    result.push_back(Pair("total_in",       ValueFromAmount(nTotalIn)));
+    result.push_back(Pair("totalfee",       ValueFromAmount(nTotalFee)));
+    result.push_back(Pair("avgfee",         block.vtx.size() ? ValueFromAmount(nTotalFee / (int64_t)block.vtx.size()) : ValueFromAmount(0)));
+    result.push_back(Pair("avgfeerate",     nSize ? (double)nTotalFee / (double)nSize : 0.0));
+    result.push_back(Pair("subsidy",        ValueFromAmount(pblockindex->nMint)));
+    result.push_back(Pair("difficulty",     GetDifficulty(pblockindex)));
+    result.push_back(Pair("nextblockhash",  pblockindex->pnext ? pblockindex->pnext->GetBlockHash().GetHex() : Value::null));
     return result;
 }
 
