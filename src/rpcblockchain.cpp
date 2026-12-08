@@ -397,11 +397,11 @@ Value getblockstats(const Array& params, bool fHelp)
             "Returns aggregate statistics about a block.\n"
             "<hash|height> is the hash or the height of the block.\n"
             "[stats] is an optional array of fields to return (default: all):\n"
-            "  height, blockhash, time, txcount, total_size, total_out, total_in,\n"
+            "  height, blockhash, time, txcount (alias: txs), total_size, total_out, total_in,\n"
             "  totalfee, avgfee, avgfeerate, subsidy, difficulty, nextblockhash");
 
     static const std::set<std::string> setValidStats = {
-        "height", "blockhash", "time", "txcount", "total_size", "total_out",
+        "height", "blockhash", "time", "txcount", "txs", "total_size", "total_out",
         "total_in", "totalfee", "avgfee", "avgfeerate", "subsidy",
         "difficulty", "nextblockhash" };
 
@@ -489,6 +489,8 @@ Value getblockstats(const Array& params, bool fHelp)
     PUSHSTAT("blockhash",      pblockindex->GetBlockHash().GetHex());
     PUSHSTAT("time",           (int64_t)pblockindex->nTime);
     PUSHSTAT("txcount",        (int)block.vtx.size());
+    // Core-compatible alias for txcount (same value, key "txs")
+    PUSHSTAT("txs",            (int)block.vtx.size());
     PUSHSTAT("total_size",     nSize);
     PUSHSTAT("total_out",      ValueFromAmount(nTotalOut));
     PUSHSTAT("total_in",       ValueFromAmount(nTotalIn));
