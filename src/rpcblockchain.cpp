@@ -679,6 +679,122 @@ Value getrichlist(const Array& params, bool fHelp)
     return result;
 }
 
+//
+// scantxoutset: on-the-fly scan of the UTXO set for outputs belonging to
+// the given addresses / raw scripts.  A full scan is the documented
+// semantics of this call (same as in Bitcoin Core), so the existing
+// WalkTxIndex infrastructure is reused; there is no per-address index.
+// Only the "start" action is supported; the scan is synchronous.
+//
+// scanobject forms:
+//   "addr(<base58 address>)" or a bare base58 address
+//   "raw(<scriptPubKey hex>)"
+//
+Value scantxoutset(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() != 2)
+        throw runtime_error(
+            "scantxoutset <action> <scanobjects>\n"
+            "Scans the unspent transaction output set for entries matching the given objects.\n"
+            "Only the \"start\" action is supported, the scan runs synchronously.\n"
+            "<scanobjects> is a JSON array of:\n"
+            "  \"addr(<base58 address>)\" - outputs payable to an address (EC or Falcon)\n"
+            "  \"raw(<scriptPubKey hex>)\" - outputs with the exact scriptPubKey\n"
+            "A bare base58 address is accepted in place of \"addr(...)\".\n"
+            "Returns an object with unspent outputs and their total amount.");
+
+    if (params[0].get_str() != "start")
+        throw JSONRPCError(RPC_INVALID_PARAMETER,
+                           "Invalid action; only \"start\" is supported");
+
+    std::set<CScript> setScripts;
+    const Array& scanobjects = params[1].get_array();
+    if (scanobjects.empty())
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "No scanobjects provided");
+
+    for (const Value& obj : scanobjects)
+    {
+        std::string strObj = obj.get_str();
+        if (strObj.compare(0, 5, "addr(") == 0)
+        {
+            if (strObj.size() < 7 || strObj[strObj.size() - 1] != ')')
+                throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid addr(...) scanobject");
+            CBitcoinAddress address(strObj.substr(5, strObj.size() - 6));
+            if (!address.IsValid())
+                throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Invalid address");
+            CScript script;
+            script.SetAddress(address);
+            setScripts.insert(script);
+        }
+        else if (strObj.compare(0, 4, "raw(") == 0)
+        {
+            if (strObj.size() < 6 || strObj[strObj.size() - 1] != ')')
+                throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid raw(...) scanobject");
+            std::vector<unsigned char> vchScript = ParseHex(strObj.substr(4, strObj.size() - 5));
+            if (vchScript.empty())
+                throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid raw(...) scriptPubKey");
+            setScripts.insert(CScript(vchScript.begin(), vchScript.end()));
+        }
+        else
+        {
+            // bare base58 address
+            CBitcoinAddress address(strObj);
+            if (!address.IsValid())
+                throw JSONRPCError(RPC_INVALID_PARAMETER, "Invalid scanobject: " + strObj);
+            CScript script;
+            script.SetAddress(address);
+            setScripts.insert(script);
+        }
+    }
+
+    int64_t nTxouts = 0;
+    int64_t nTotalAmount = 0;
+    Array unspents;
+
+    CTxDB txdb("r");
+    bool fWalkOk = txdb.WalkTxIndex([&](const uint256& txid, const CTxIndex& txindex) -> bool {
+        bool fUnspent = false;
+        for (const CDiskTxPos& spentPos : txindex.vSpent)
+            if (spentPos.IsNull()) { fUnspent = true; break; }
+        if (!fUnspent)
+            return true;
+
+        CTransaction tx;
+        if (!txdb.ReadDiskTx(txid, tx))
+            return true;
+
+        for (unsigned int n = 0; n < tx.vout.size(); n++)
+        {
+            if (n < txindex.vSpent.size() && !txindex.vSpent[n].IsNull())
+                continue; // spent
+            if (!setScripts.count(tx.vout[n].scriptPubKey))
+                continue;
+            const CTxOut& txout = tx.vout[n];
+            nTxouts++;
+            nTotalAmount += txout.nValue;
+            Object item;
+            item.push_back(Pair("txid",        txid.GetHex()));
+            item.push_back(Pair("vout",        (int64_t)n));
+            item.push_back(Pair("scriptPubKey", HexStr(txout.scriptPubKey.begin(), txout.scriptPubKey.end())));
+            item.push_back(Pair("amount",      ValueFromAmount(txout.nValue)));
+            unspents.push_back(item);
+        }
+        return true;
+    });
+
+    if (!fWalkOk)
+        throw JSONRPCError(RPC_INTERNAL_ERROR, "UTXO set scan failed");
+
+    Object result;
+    result.push_back(Pair("success",      true));
+    result.push_back(Pair("height",       nBestHeight));
+    result.push_back(Pair("bestblock",    hashBestChain.GetHex()));
+    result.push_back(Pair("txouts",       nTxouts));
+    result.push_back(Pair("total_amount", ValueFromAmount(nTotalAmount)));
+    result.push_back(Pair("unspents",     unspents));
+    return result;
+}
+
 Value getblockbynumber(const Array& params, bool fHelp)
 {
     if (fHelp || params.size() < 1 || params.size() > 2)
