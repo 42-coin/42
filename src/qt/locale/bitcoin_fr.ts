@@ -142,21 +142,6 @@ Copyright © 2016-2027 Les développeurs de 42-coin</translation>
         <translation>Impossible d&apos;écrire dans le fichier %1.</translation>
     </message>
     <message>
-        <location filename="../forms/addressbookpage.ui" line="70"/>
-        <source>Create a new post-quantum (Falcon-512) address</source>
-        <translation>Créer une nouvelle adresse post-quantique (Falcon-512)</translation>
-    </message>
-    <message>
-        <location filename="../forms/addressbookpage.ui" line="71"/>
-        <source>&amp;Falcon Address</source>
-        <translation>Adresse &amp;Falcon</translation>
-    </message>
-    <message>
-        <location filename="../addressbookpage.cpp" line="242"/>
-        <source>New Falcon address</source>
-        <translation>Nouvelle adresse Falcon</translation>
-    </message>
-    <message>
         <location filename="../addressbookpage.cpp" line="243"/>
         <source>Label</source>
         <translation>Étiquette</translation>

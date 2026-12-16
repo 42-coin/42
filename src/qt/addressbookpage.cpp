@@ -54,7 +54,6 @@ AddressBookPage::AddressBookPage(Mode mode, Tabs tab, QWidget *parent) :
     case SendingTab:
         ui->labelExplanation->setVisible(false);
         ui->deleteButton->setVisible(true);
-        ui->newFalconButton->setVisible(false);
         ui->signMessage->setVisible(false);
         ui->verifyMessage->setVisible(true);
         break;
@@ -221,31 +220,25 @@ void AddressBookPage::on_newAddressButton_clicked()
 {
     if(!model)
         return;
-    EditAddressDialog dlg(
-            tab == SendingTab ?
-            EditAddressDialog::NewSendingAddress :
-            EditAddressDialog::NewReceivingAddress, this);
-    dlg.setModel(model);
-    if(dlg.exec())
+    if(tab == SendingTab)
     {
-        newAddressToSelect = dlg.getAddress();
-    }
-}
-
-void AddressBookPage::on_newFalconButton_clicked()
-{
-    if(!model)
+        EditAddressDialog dlg(EditAddressDialog::NewSendingAddress, this);
+        dlg.setModel(model);
+        if(dlg.exec())
+        {
+            newAddressToSelect = dlg.getAddress();
+        }
         return;
+    }
 
+    // Receiving tab: a new address is always a post-quantum (Falcon-512) address
     QInputDialog labelDlg(this);
-    labelDlg.setWindowTitle(tr("New Falcon address"));
+    labelDlg.setWindowTitle(tr("New address"));
     labelDlg.setLabelText(tr("Label"));
     labelDlg.setTextEchoMode(QLineEdit::Normal);
     // Same width as the regular new-address dialog
     {
-        EditAddressDialog editDlg(tab == SendingTab ?
-                                  EditAddressDialog::NewSendingAddress :
-                                  EditAddressDialog::NewReceivingAddress, this);
+        EditAddressDialog editDlg(EditAddressDialog::NewReceivingAddress, this);
         labelDlg.resize(editDlg.width(), labelDlg.sizeHint().height());
     }
     if(labelDlg.exec() != QDialog::Accepted)

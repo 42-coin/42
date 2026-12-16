@@ -138,21 +138,6 @@ Copyright © 2016-2027 The 42-coin Developers</source>
         <translation>Неможливо записати у файл %1.</translation>
     </message>
     <message>
-        <location filename="../forms/addressbookpage.ui" line="70"/>
-        <source>Create a new post-quantum (Falcon-512) address</source>
-        <translation>Створити новий постквантовий (Falcon-512) адресу</translation>
-    </message>
-    <message>
-        <location filename="../forms/addressbookpage.ui" line="71"/>
-        <source>&amp;Falcon Address</source>
-        <translation>&amp;Falcon-адреса</translation>
-    </message>
-    <message>
-        <location filename="../addressbookpage.cpp" line="242"/>
-        <source>New Falcon address</source>
-        <translation>Нова Falcon-адреса</translation>
-    </message>
-    <message>
         <location filename="../addressbookpage.cpp" line="243"/>
         <source>Label</source>
         <translation>Мітка</translation>

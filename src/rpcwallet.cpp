@@ -117,7 +117,7 @@ Value getnewaddress(const Array& params, bool fHelp)
     if (fHelp || params.size() > 1)
         throw std::runtime_error(
             "getnewaddress [account]\n"
-            "Returns a new 42 address for receiving payments.  "
+            "Returns a new post-quantum (Falcon-512) 42 address for receiving payments.  "
             "If [account] is specified (recommended), it is added to the address book "
             "so payments received with the address will be credited to [account].");
 
@@ -129,11 +129,11 @@ Value getnewaddress(const Array& params, bool fHelp)
     if (!pwalletMain->IsLocked())
         pwalletMain->TopUpKeyPool();
 
-    // Generate a new key that is added to wallet
-    CPubKey newKey;
-    if (!pwalletMain->GetKeyFromPool(newKey, false))
-        throw JSONRPCError(RPC_WALLET_KEYPOOL_RAN_OUT, "Error: Keypool ran out, please call keypoolrefill first");
-    CBitcoinAddress address(newKey.GetID());
+    // Generate a new post-quantum (Falcon-512) address that is added to wallet
+    CFalconKey newKey;
+    CBitcoinAddress address;
+    if (!pwalletMain->GenerateNewFalconKey(newKey, address))
+        throw JSONRPCError(RPC_WALLET_ERROR, "Error: failed to generate falcon key");
 
     pwalletMain->SetAddressBookName(address, strAccount);
 

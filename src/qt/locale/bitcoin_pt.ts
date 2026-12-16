@@ -142,21 +142,6 @@ Copyright © 2016-2027 Os programadores de 42-coin</translation>
         <translation>Não foi possível gravar no arquivo %1.</translation>
     </message>
     <message>
-        <location filename="../forms/addressbookpage.ui" line="70"/>
-        <source>Create a new post-quantum (Falcon-512) address</source>
-        <translation>Criar um novo endereço pós-quântico (Falcon-512)</translation>
-    </message>
-    <message>
-        <location filename="../forms/addressbookpage.ui" line="71"/>
-        <source>&amp;Falcon Address</source>
-        <translation>Endereço &amp;Falcon</translation>
-    </message>
-    <message>
-        <location filename="../addressbookpage.cpp" line="242"/>
-        <source>New Falcon address</source>
-        <translation>Novo endereço Falcon</translation>
-    </message>
-    <message>
         <location filename="../addressbookpage.cpp" line="243"/>
         <source>Label</source>
         <translation>Rótulo</translation>
