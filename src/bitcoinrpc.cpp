@@ -276,6 +276,7 @@ static const CRPCCommand vRPCCommands[] =
     { "gettxoutsetinfo",            &gettxoutsetinfo,             true,   false },
     { "getrichlist",                &getrichlist,                 true,   false },
     { "scantxoutset",               &scantxoutset,                true,   false },
+    { "getspentindex",              &getspentindex,               true,   false },
     { "getblock",                   &getblock,                    false,  false },
     { "getblockheader",             &getblockheader,              true,   false },
     { "getblockstats",              &getblockstats,               false,  false },
@@ -750,6 +751,7 @@ Array RPCConvertValues(const std::string &strMethod, const std::vector<std::stri
     if (strMethod == "getrichlist"            && n > 0) ConvertTo<int64_t>(params[0]);
     if (strMethod == "getblockstats"          && n > 1) ConvertTo<Array>(params[1]);
     if (strMethod == "scantxoutset"           && n > 1) ConvertTo<Array>(params[1]);
+    if (strMethod == "getspentindex"          && n > 1) ConvertTo<int64_t>(params[1]);
     if (strMethod == "move"                   && n > 2) ConvertTo<double>(params[2]);
     if (strMethod == "move"                   && n > 3) ConvertTo<int64_t>(params[3]);
     if (strMethod == "sendfrom"               && n > 2) ConvertTo<double>(params[2]);

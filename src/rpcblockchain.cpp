@@ -795,6 +795,71 @@ Value scantxoutset(const Array& params, bool fHelp)
     return result;
 }
 
+Value getspentindex(const Array& params, bool fHelp)
+{
+    if (fHelp || params.size() != 2)
+        throw runtime_error(
+            "getspentindex <txid> <n>\n"
+            "Returns information about the transaction that spent the given output.\n"
+            "<txid> is the hex-encoded transaction id, <n> the zero-based output index.\n"
+            "Returns an object with:\n"
+            "  \"txid\"   - the id of the spending transaction\n"
+            "  \"index\"  - the zero-based input index in the spending transaction\n"
+            "  \"height\" - the block height of the spending transaction\n"
+            "Returns null if the output is unspent or unknown.");
+
+    std::string strTxid = params[0].get_str();
+    uint256 txid(strTxid);
+    if (txid == 0)
+        throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Invalid transaction id");
+
+    int64_t n = params[1].get_int();
+
+    CTxDB txdb("r");
+    CTxIndex txindex;
+    if (!txdb.ReadTxIndex(txid, txindex))
+        return Value::null; // transaction unknown
+
+    if (n < 0 || (size_t)n >= txindex.vSpent.size())
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "Output index out of range");
+
+    const CDiskTxPos& posSpent = txindex.vSpent[n];
+    if (posSpent.IsNull())
+        return Value::null; // output is unspent
+
+    // spending transaction
+    CTransaction txSpent;
+    if (!txSpent.ReadFromDisk(posSpent))
+        throw JSONRPCError(RPC_INTERNAL_ERROR, "Failed to read spending transaction");
+
+    // input index in the spending transaction
+    int nInput = -1;
+    for (size_t i = 0; i < txSpent.vin.size(); i++)
+    {
+        if (txSpent.vin[i].prevout.hash == txid && txSpent.vin[i].prevout.n == (unsigned int)n)
+        {
+            nInput = (int)i;
+            break;
+        }
+    }
+    if (nInput < 0)
+        throw JSONRPCError(RPC_INTERNAL_ERROR, "Spending input not found");
+
+    // block height of the spending transaction
+    CBlock block;
+    if (!block.ReadFromDisk(posSpent.nFile, posSpent.nBlockPos, false))
+        throw JSONRPCError(RPC_INTERNAL_ERROR, "Failed to read block of spending transaction");
+    auto mi = mapBlockIndex.find(block.GetHash());
+    if (mi == mapBlockIndex.end() || mi->second == NULL || !mi->second->IsInMainChain())
+        throw JSONRPCError(RPC_INTERNAL_ERROR, "Spending transaction is not in the main chain");
+
+    Object ret;
+    ret.push_back(Pair("txid", txSpent.GetHash().GetHex()));
+    ret.push_back(Pair("index", nInput));
+    ret.push_back(Pair("height", mi->second->nHeight));
+    return ret;
+}
+
 Value getblockbynumber(const Array& params, bool fHelp)
 {
     if (fHelp || params.size() < 1 || params.size() > 2)
