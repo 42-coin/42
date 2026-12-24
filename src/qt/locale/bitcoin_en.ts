@@ -1047,6 +1047,16 @@ Some or all keys from:
         <translation>Copy label</translation>
     </message>
     <message>
+        <location filename="../coincontroldialog.cpp" line="-1"/>
+        <source>Edit label</source>
+        <translation>Edit label</translation>
+    </message>
+    <message>
+        <location filename="../coincontroldialog.cpp" line="-1"/>
+        <source>New label</source>
+        <translation>New label</translation>
+    </message>
+    <message>
         <location filename="../coincontroldialog.cpp" line="42"/>
         <location filename="../coincontroldialog.cpp" line="68"/>
         <source>Copy amount</source>

@@ -21,6 +21,8 @@
 #include <QDialogButtonBox>
 #include <QFlags>
 #include <QIcon>
+#include <QInputDialog>
+#include <QLineEdit>
 #include <QString>
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
@@ -42,6 +44,7 @@ CoinControlDialog::CoinControlDialog(QWidget *parent) :
     QAction *copyLabelAction = new QAction(tr("Copy label"), this);
     QAction *copyAmountAction = new QAction(tr("Copy amount"), this);
              copyTransactionHashAction = new QAction(tr("Copy transaction ID"), this);  // we need to enable/disable this
+             editLabelAction = new QAction(tr("Edit label"), this);                     // we need to enable/disable this
              //lockAction = new QAction(tr("Lock unspent"), this);                        // we need to enable/disable this
              //unlockAction = new QAction(tr("Unlock unspent"), this);                    // we need to enable/disable this
 
@@ -49,6 +52,7 @@ CoinControlDialog::CoinControlDialog(QWidget *parent) :
     contextMenu = new QMenu();
     contextMenu->addAction(copyAddressAction);
     contextMenu->addAction(copyLabelAction);
+    contextMenu->addAction(editLabelAction);
     contextMenu->addAction(copyAmountAction);
     contextMenu->addAction(copyTransactionHashAction);
     //contextMenu->addSeparator();
@@ -59,6 +63,7 @@ CoinControlDialog::CoinControlDialog(QWidget *parent) :
     connect(ui->treeWidget, SIGNAL(customContextMenuRequested(QPoint)), this, SLOT(showMenu(QPoint)));
     connect(copyAddressAction, SIGNAL(triggered()), this, SLOT(copyAddress()));
     connect(copyLabelAction, SIGNAL(triggered()), this, SLOT(copyLabel()));
+    connect(editLabelAction, SIGNAL(triggered()), this, SLOT(editLabel()));
     connect(copyAmountAction, SIGNAL(triggered()), this, SLOT(copyAmount()));
     connect(copyTransactionHashAction, SIGNAL(triggered()), this, SLOT(copyTransactionHash()));
     //connect(lockAction, SIGNAL(triggered()), this, SLOT(lockCoin()));
@@ -193,6 +198,8 @@ void CoinControlDialog::showMenu(const QPoint &point)
         if (item->text(COLUMN_TXHASH).length() == 64) // transaction hash is 64 characters (this means its a child node, so its not a parent node in tree mode)
         {
             copyTransactionHashAction->setEnabled(true);
+            // change outputs have no address book entry, their label is not editable
+            editLabelAction->setEnabled(!item->toolTip(COLUMN_LABEL).startsWith(tr("change from")));
             //if (model->isLockedCoin(uint256(item->text(COLUMN_TXHASH).toStdString()), item->text(COLUMN_VOUT_INDEX).toUInt()))
             //{
             //    lockAction->setEnabled(false);
@@ -207,6 +214,7 @@ void CoinControlDialog::showMenu(const QPoint &point)
         else // this means click on parent node in tree mode -> disable all
         {
             copyTransactionHashAction->setEnabled(false);
+            editLabelAction->setEnabled(true);
             //lockAction->setEnabled(false);
             //unlockAction->setEnabled(false);
         }
@@ -244,6 +252,39 @@ void CoinControlDialog::copyAddress()
 void CoinControlDialog::copyTransactionHash()
 {
     QApplication::clipboard()->setText(contextMenuItem->text(COLUMN_TXHASH));
+}
+
+// context menu action: edit label
+void CoinControlDialog::editLabel()
+{
+    if(!model || !contextMenuItem)
+        return;
+
+    // in tree mode, the label of a child node belongs to the parent wallet address
+    QTreeWidgetItem *item = contextMenuItem;
+    if (item->text(COLUMN_ADDRESS).length() == 0 && item->parent())
+        item = item->parent();
+
+    QString sAddress = item->text(COLUMN_ADDRESS);
+    if (sAddress.length() == 0)
+        return;
+
+    QString sOldLabel = model->getAddressTableModel()->labelForAddress(sAddress);
+    if (sOldLabel.length() == 0 && item->text(COLUMN_LABEL) != tr("(no label)"))
+        sOldLabel = item->text(COLUMN_LABEL);
+
+    bool fOK = false;
+    QString sNewLabel = QInputDialog::getText(this, tr("Edit label"), tr("New label"), QLineEdit::Normal, sOldLabel, &fOK);
+    if (!fOK)
+        return;
+
+    {
+        LOCK(pwalletMain->cs_wallet);
+        pwalletMain->SetAddressBookName(CBitcoinAddress(sAddress.toStdString()), sNewLabel.toStdString());
+    }
+
+    // refresh the view (SetAddressBookName already notified the address table model)
+    updateView();
 }
 
 // context menu action: lock coin

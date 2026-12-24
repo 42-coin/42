@@ -49,6 +49,7 @@ private:
     QMenu *contextMenu;
     QTreeWidgetItem *contextMenuItem;
     QAction *copyTransactionHashAction;
+    QAction *editLabelAction;
     //QAction *lockAction;
     //QAction *unlockAction;
 
@@ -78,6 +79,7 @@ private slots:
     void showMenu(const QPoint &);
     void copyAmount();
     void copyLabel();
+    void editLabel();
     void copyAddress();
     void copyTransactionHash();
     //void lockCoin();

@@ -1047,6 +1047,16 @@ Algunas o todas las claves de:
         <translation>Copiar etiqueta</translation>
     </message>
     <message>
+        <location filename="../coincontroldialog.cpp" line="-1"/>
+        <source>Edit label</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../coincontroldialog.cpp" line="-1"/>
+        <source>New label</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../coincontroldialog.cpp" line="42"/>
         <location filename="../coincontroldialog.cpp" line="68"/>
         <source>Copy amount</source>
