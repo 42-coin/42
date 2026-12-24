@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.0" language="uk_UA">
-<defaultcodec>UTF-8</defaultcodec>
 <context>
     <name>AboutDialog</name>
     <message>
@@ -532,12 +531,12 @@ Copyright © 2016-2027 The 42-coin Developers</source>
     <message>
         <location filename="../bitcoingui.cpp" line="332"/>
         <source>Second &amp;auth...</source>
-        <translation type="unfinished"></translation>
+        <translation>Друга &amp;автент...</translation>
     </message>
     <message>
         <location filename="../bitcoingui.cpp" line="333"/>
         <source>Second auth with your 42 addresses</source>
-        <translation type="unfinished"></translation>
+        <translation>Друга автентифікація за допомогою ваших 42-адрес</translation>
     </message>
     <message>
         <location filename="../bitcoingui.cpp" line="335"/>
@@ -650,7 +649,7 @@ Copyright © 2016-2027 The 42-coin Developers</source>
         <source>~%n block(s) remaining</source>
         <translation>
             <numerusform>~%n блок залишився</numerusform>
-            <numerusform>блоків залишилося</numerusform>
+            <numerusform>~%n блоки залишилися</numerusform>
             <numerusform>~%n блоків залишилося</numerusform>
         </translation>
     </message>
@@ -667,12 +666,12 @@ Copyright © 2016-2027 The 42-coin Developers</source>
     <message>
         <location filename="../bitcoingui.cpp" line="637"/>
         <source>Current PoW difficulty is %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточна складність PoW: %1.</translation>
     </message>
     <message>
         <location filename="../bitcoingui.cpp" line="638"/>
         <source>Current PoS difficulty is %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Поточна складність PoS: %1.</translation>
     </message>
     <message numerus="yes">
         <location filename="../bitcoingui.cpp" line="651"/>
@@ -743,7 +742,7 @@ Copyright © 2016-2027 The 42-coin Developers</source>
     <message>
         <location filename="../bitcoingui.cpp" line="728"/>
         <source>Stake miner is active&lt;br&gt;%1 inputs being used for mining&lt;br&gt;Network weight is %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Stake-майнер активний&lt;br&gt;Кількість входів для майнінгу: %1&lt;br&gt;Вага мережі %3</translation>
     </message>
     <message>
         <source>Stake miner is active&lt;br&gt;Kernel rate is %1 k/s&lt;br&gt;CD rate is %2 CD/s&lt;br&gt;Network weight is %3</source>
@@ -1052,12 +1051,12 @@ Some or all keys from:
     <message>
         <location filename="../coincontroldialog.cpp" line="-1"/>
         <source>Edit label</source>
-        <translation type="unfinished"></translation>
+        <translation>Редагувати мітку</translation>
     </message>
     <message>
         <location filename="../coincontroldialog.cpp" line="-1"/>
         <source>New label</source>
-        <translation type="unfinished"></translation>
+        <translation>Нова мітка</translation>
     </message>
     <message>
         <location filename="../coincontroldialog.cpp" line="42"/>
@@ -1288,27 +1287,27 @@ This label turns red, if the priority is smaller than &quot;medium&quot;.
     <message>
         <location filename="../intro.cpp" line="68"/>
         <source>A new data directory will be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>Буде створено новий каталог даних.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="90"/>
         <source>name</source>
-        <translation type="unfinished"></translation>
+        <translation>ім’я</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="92"/>
         <source>Directory already exists. Add %1 if you intend to create a new directory here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог уже існує. Додайте %1, якщо хочете створити тут новий каталог.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="95"/>
         <source>Path already exists, and is not a directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шлях уже існує і не є каталогом.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="102"/>
         <source>Cannot create data directory here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тут неможливо створити каталог даних.</translation>
     </message>
 </context>
 <context>
@@ -1360,64 +1359,64 @@ This label turns red, if the priority is smaller than &quot;medium&quot;.
     <message>
         <location filename="../forms/intro.ui" line="14"/>
         <source>Welcome</source>
-        <translation type="unfinished"></translation>
+        <translation>Вітаємо</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="23"/>
         <source>Welcome to 42-qt.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вітаємо в 42-qt.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="49"/>
         <source>As this is the first time the program is launched, you can choose where 42-qt will store its data.</source>
-        <translation type="unfinished"></translation>
+        <translation>Оскільки програму запущено вперше, ви можете вибрати, де 42-qt зберігатиме свої дані.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="59"/>
         <source>42-qt will download and store a copy of the 42 block chain. At least %1GB of data will be stored in this directory, and it will grow over time. The wallet will also be stored in this directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>42-qt завантажить і збереже копію ланцюга блоків 42. У цьому каталозі зберігатиметься щонайменше %1 ГБ даних, і з часом обсяг зростатиме. Гаманець також зберігатиметься в цьому каталозі.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="69"/>
         <source>Use the default data directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати каталог даних за замовчуванням</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="76"/>
         <source>Use a custom data directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Використати інший каталог даних:</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="184"/>
         <source>42-qt</source>
-        <translation type="unfinished"></translation>
+        <translation>42-qt</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="185"/>
         <source>Error: Specified data directory &quot;%1&quot; cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка: не вдалося створити вказаний каталог даних "%1".</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="209"/>
         <source>Error</source>
-        <translation type="unfinished">Помилка</translation>
+        <translation>Помилка</translation>
     </message>
     <message numerus="yes">
         <location filename="../intro.cpp" line="218"/>
         <source>%n GB of free space available</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Доступно %n ГБ вільного місця</numerusform>
+            <numerusform>Доступно %n ГБ вільного місця</numerusform>
+            <numerusform>Доступно %n ГБ вільного місця</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../intro.cpp" line="221"/>
         <source>(of %n GB needed)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(з %n ГБ потрібно)</numerusform>
+            <numerusform>(з %n ГБ потрібно)</numerusform>
+            <numerusform>(з %n ГБ потрібно)</numerusform>
         </translation>
     </message>
 </context>
@@ -2103,12 +2102,12 @@ Reduce the number of addresses involved in the address creation.</source>
     <message>
         <location filename="../forms/optionsdialog.ui" line="331"/>
         <source>Seeder command:</source>
-        <translation type="unfinished"></translation>
+        <translation>Команда seeder:</translation>
     </message>
     <message>
         <location filename="../forms/optionsdialog.ui" line="341"/>
         <source>Choose ...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вибрати ...</translation>
     </message>
     <message>
         <location filename="../forms/optionsdialog.ui" line="364"/>
@@ -2244,12 +2243,12 @@ Reduce the number of addresses involved in the address creation.</source>
     <message>
         <location filename="../optionsdialog.cpp" line="365"/>
         <source>Choose peer collector application</source>
-        <translation type="unfinished"></translation>
+        <translation>Виберіть програму для збору вузлів</translation>
     </message>
     <message>
         <location filename="../optionsdialog.cpp" line="365"/>
         <source>Applications (*.*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Програми (*.*)</translation>
     </message>
 </context>
 <context>
@@ -2409,7 +2408,7 @@ Reduce the number of addresses involved in the address creation.</source>
     <message>
         <location filename="../bitcoin.cpp" line="188"/>
         <source>Error: Specified data directory &quot;%1&quot; does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка: вказаний каталог даних "%1" не існує.</translation>
     </message>
 </context>
 <context>
@@ -2706,52 +2705,52 @@ Reduce the number of addresses involved in the address creation.</source>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="48"/>
         <source>Choose an address from the address book</source>
-        <translation type="unfinished">Оберіть адресу з адресної книги</translation>
+        <translation>Оберіть адресу з адресної книги</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="58"/>
         <source>Alt+A</source>
-        <translation type="unfinished">Alt+A</translation>
+        <translation>Alt+A</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="17"/>
         <source>Second Authentification</source>
-        <translation type="unfinished"></translation>
+        <translation>Друга автентифікація</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="23"/>
         <source>You can sign hash of transaction exists in the blockchain with your addresses.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви можете підписати хеш транзакції, що існує в блокчейні, вашими адресами.</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="38"/>
         <source>The address for authentification (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation type="unfinished"></translation>
+        <translation>Адреса для автентифікації (наприклад 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="79"/>
         <source>Paste hash from clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Вставити хеш із буфера обміну</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="89"/>
         <source>Alt+P</source>
-        <translation type="unfinished">Alt+P</translation>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="118"/>
         <source>Copy the current signature to the system clipboard</source>
-        <translation type="unfinished">Скопіювати поточну сигнатуру до системного буферу обміну</translation>
+        <translation>Скопіювати поточну сигнатуру до системного буферу обміну</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="128"/>
         <source>Alt+C</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+C</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="142"/>
         <source>Sign the hash</source>
-        <translation type="unfinished"></translation>
+        <translation>Підписати хеш</translation>
     </message>
     <message>
         <source>Sign the message to prove you own this 42 address</source>
@@ -2760,68 +2759,68 @@ Reduce the number of addresses involved in the address creation.</source>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="145"/>
         <source>&amp;Sign Data</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Підписати дані</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="159"/>
         <source>Reset all sign message fields</source>
-        <translation type="unfinished">Скинути всі поля підпису повідомлення</translation>
+        <translation>Скинути всі поля підпису повідомлення</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="162"/>
         <source>Clear &amp;All</source>
-        <translation type="unfinished">Очистити &amp;все</translation>
+        <translation>Очистити &amp;все</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="29"/>
         <source>Enter a 42 address (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation type="unfinished">Введіть адресу 42 (наприклад 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <translation>Введіть адресу 42 (наприклад 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="30"/>
         <source>Click &quot;Sign data&quot; to generate signature</source>
-        <translation type="unfinished"></translation>
+        <translation>Натисніть "Підписати дані", щоб створити підпис</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="80"/>
         <source>The entered address is invalid.</source>
-        <translation type="unfinished">Введена нечинна адреса.</translation>
+        <translation>Введена нечинна адреса.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="80"/>
         <location filename="../secondauthdialog.cpp" line="89"/>
         <source>Please check the address and try again.</source>
-        <translation type="unfinished">Будь ласка, перевірте адресу та спробуйте ще.</translation>
+        <translation>Будь ласка, перевірте адресу та спробуйте ще.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="89"/>
         <source>The entered address does not refer to a key.</source>
-        <translation type="unfinished">Введена адреса не відноситься до ключа.</translation>
+        <translation>Введена адреса не відноситься до ключа.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="97"/>
         <source>Wallet unlock was cancelled.</source>
-        <translation type="unfinished">Розблокування гаманця було скасоване.</translation>
+        <translation>Розблокування гаманця було скасоване.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="105"/>
         <source>Private key for the entered address is not available.</source>
-        <translation type="unfinished">Приватний ключ для введеної адреси недоступний.</translation>
+        <translation>Приватний ключ для введеної адреси недоступний.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="115"/>
         <source>No information available about transaction.</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає інформації про транзакцію.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="127"/>
         <source>Message signing failed.</source>
-        <translation type="unfinished">Не вдалося підписати повідомлення.</translation>
+        <translation>Не вдалося підписати повідомлення.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="132"/>
         <source>Message signed.</source>
-        <translation type="unfinished">Повідомлення підписано.</translation>
+        <translation>Повідомлення підписано.</translation>
     </message>
 </context>
 <context>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.0" language="en">
-<defaultcodec>UTF-8</defaultcodec>
 <context>
     <name>AboutDialog</name>
     <message>
@@ -32,7 +31,7 @@ Copyright © 2016-2027 The 42-coin developers</translation>
     <message>
         <location filename="../forms/aboutdialog.ui" line="114"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;br/&gt;This is experimental software. Project website: &lt;a href=&quot;http://www.42-coin.org/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://www.42-coin.org/&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Distributed under the MIT/X11 software license, see the accompanying file COPYING or &lt;br/&gt;&lt;a href=&quot;http://www.opensource.org/licenses/mit-license.php&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://www.opensource.org/licenses/mit-license.php&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Main icon was designed by user aelpop (bitcointalk.org forum). This product also includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (&lt;a href=&quot;http://www.openssl.org/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://www.openssl.org/&lt;/span&gt;&lt;/a&gt;) and cryptographic software written by Eric Young (&lt;a href=&quot;mailto:eay@cryptsoft.com&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;eay@cryptsoft.com&lt;/span&gt;&lt;/a&gt;).&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;br/&gt;This is experimental software. Project website: &lt;a href=&quot;http://www.42-coin.org/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://www.42-coin.org/&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Distributed under the MIT/X11 software license, see the accompanying file COPYING or &lt;br/&gt;&lt;a href=&quot;http://www.opensource.org/licenses/mit-license.php&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://www.opensource.org/licenses/mit-license.php&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;Main icon was designed by user aelpop (bitcointalk.org forum). This product also includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (&lt;a href=&quot;http://www.openssl.org/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://www.openssl.org/&lt;/span&gt;&lt;/a&gt;) and cryptographic software written by Eric Young (&lt;a href=&quot;mailto:eay@cryptsoft.com&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;eay@cryptsoft.com&lt;/span&gt;&lt;/a&gt;).&lt;/p&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;br/&gt;This is experimental software.&lt;/p&gt;&lt;p&gt;Distributed under the MIT/X11 software license, see the accompanying file COPYING or &lt;br/&gt;&lt;a href=&quot;http://www.opensource.org/licenses/mit-license.php&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://www.opensource.org/licenses/mit-license.php&lt;/span&gt;&lt;/a&gt;.&lt;/p&gt;&lt;p&gt;This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (&lt;a href=&quot;http://www.openssl.org/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;http://www.openssl.org/&lt;/span&gt;&lt;/a&gt;) and cryptographic software written by Eric Young (&lt;a href=&quot;mailto:eay@cryptsoft.com&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#0000ff;&quot;&gt;eay@cryptsoft.com&lt;/span&gt;&lt;/a&gt;).&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -535,12 +534,12 @@ Copyright © 2016-2027 The 42-coin developers</translation>
     <message>
         <location filename="../bitcoingui.cpp" line="332"/>
         <source>Second &amp;auth...</source>
-        <translation type="unfinished"></translation>
+        <translation>Second &amp;auth...</translation>
     </message>
     <message>
         <location filename="../bitcoingui.cpp" line="333"/>
         <source>Second auth with your 42 addresses</source>
-        <translation type="unfinished"></translation>
+        <translation>Second auth with your 42 addresses</translation>
     </message>
     <message>
         <location filename="../bitcoingui.cpp" line="335"/>
@@ -668,12 +667,12 @@ Copyright © 2016-2027 The 42-coin developers</translation>
     <message>
         <location filename="../bitcoingui.cpp" line="637"/>
         <source>Current PoW difficulty is %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Current PoW difficulty is %1.</translation>
     </message>
     <message>
         <location filename="../bitcoingui.cpp" line="638"/>
         <source>Current PoS difficulty is %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Current PoS difficulty is %1.</translation>
     </message>
     <message numerus="yes">
         <location filename="../bitcoingui.cpp" line="651"/>
@@ -740,7 +739,7 @@ Copyright © 2016-2027 The 42-coin developers</translation>
     <message>
         <location filename="../bitcoingui.cpp" line="728"/>
         <source>Stake miner is active&lt;br&gt;%1 inputs being used for mining&lt;br&gt;Network weight is %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Stake miner is active&lt;br&gt;%1 inputs being used for mining&lt;br&gt;Network weight is %3</translation>
     </message>
     <message>
         <source>Stake miner is active&lt;br&gt;Kernel rate is %1 k/s&lt;br&gt;CD rate is %2 CD/s&lt;br&gt;Network weight is %3</source>
@@ -1285,27 +1284,27 @@ This label turns red, if the priority is smaller than &quot;medium&quot;.
     <message>
         <location filename="../intro.cpp" line="68"/>
         <source>A new data directory will be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>A new data directory will be created.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="90"/>
         <source>name</source>
-        <translation type="unfinished"></translation>
+        <translation>name</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="92"/>
         <source>Directory already exists. Add %1 if you intend to create a new directory here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Directory already exists. Add %1 if you intend to create a new directory here.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="95"/>
         <source>Path already exists, and is not a directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Path already exists, and is not a directory.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="102"/>
         <source>Cannot create data directory here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cannot create data directory here.</translation>
     </message>
 </context>
 <context>
@@ -1357,62 +1356,62 @@ This label turns red, if the priority is smaller than &quot;medium&quot;.
     <message>
         <location filename="../forms/intro.ui" line="14"/>
         <source>Welcome</source>
-        <translation type="unfinished"></translation>
+        <translation>Welcome</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="23"/>
         <source>Welcome to 42-qt.</source>
-        <translation type="unfinished"></translation>
+        <translation>Welcome to 42-qt.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="49"/>
         <source>As this is the first time the program is launched, you can choose where 42-qt will store its data.</source>
-        <translation type="unfinished"></translation>
+        <translation>As this is the first time the program is launched, you can choose where 42-qt will store its data.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="59"/>
         <source>42-qt will download and store a copy of the 42 block chain. At least %1GB of data will be stored in this directory, and it will grow over time. The wallet will also be stored in this directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>42-qt will download and store a copy of the 42 block chain. At least %1GB of data will be stored in this directory, and it will grow over time. The wallet will also be stored in this directory.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="69"/>
         <source>Use the default data directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Use the default data directory</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="76"/>
         <source>Use a custom data directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Use a custom data directory:</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="184"/>
         <source>42-qt</source>
-        <translation type="unfinished"></translation>
+        <translation>42-qt</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="185"/>
         <source>Error: Specified data directory &quot;%1&quot; cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: Specified data directory &quot;%1&quot; cannot be created.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="209"/>
         <source>Error</source>
-        <translation type="unfinished">Error</translation>
+        <translation>Error</translation>
     </message>
     <message numerus="yes">
         <location filename="../intro.cpp" line="218"/>
         <source>%n GB of free space available</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n GB of free space available</numerusform>
+            <numerusform>%n GB of free space available</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../intro.cpp" line="221"/>
         <source>(of %n GB needed)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(of %n GB needed)</numerusform>
+            <numerusform>(of %n GB needed)</numerusform>
         </translation>
     </message>
 </context>
@@ -2098,12 +2097,12 @@ Reduce the number of addresses involved in the address creation.</translation>
     <message>
         <location filename="../forms/optionsdialog.ui" line="331"/>
         <source>Seeder command:</source>
-        <translation type="unfinished"></translation>
+        <translation>Seeder command:</translation>
     </message>
     <message>
         <location filename="../forms/optionsdialog.ui" line="341"/>
         <source>Choose ...</source>
-        <translation type="unfinished"></translation>
+        <translation>Choose ...</translation>
     </message>
     <message>
         <location filename="../forms/optionsdialog.ui" line="364"/>
@@ -2240,12 +2239,12 @@ Reduce the number of addresses involved in the address creation.</translation>
     <message>
         <location filename="../optionsdialog.cpp" line="365"/>
         <source>Choose peer collector application</source>
-        <translation type="unfinished"></translation>
+        <translation>Choose peer collector application</translation>
     </message>
     <message>
         <location filename="../optionsdialog.cpp" line="365"/>
         <source>Applications (*.*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Applications (*.*)</translation>
     </message>
 </context>
 <context>
@@ -2281,18 +2280,18 @@ Reduce the number of addresses involved in the address creation.</translation>
     <message>
         <location filename="../forms/overviewpage.ui" line="39"/>
         <source>Balances</source>
-        <translation type="unfinished"></translation>
+        <translation>Balances</translation>
     </message>
     <message>
         <location filename="../forms/overviewpage.ui" line="88"/>
         <location filename="../forms/overviewpage.ui" line="107"/>
         <source>Your current available balance</source>
-        <translation type="unfinished"></translation>
+        <translation>Your current available balance</translation>
     </message>
     <message>
         <location filename="../forms/overviewpage.ui" line="91"/>
         <source>Available:</source>
-        <translation type="unfinished"></translation>
+        <translation>Available:</translation>
     </message>
     <message>
         <location filename="../forms/overviewpage.ui" line="126"/>
@@ -2325,12 +2324,12 @@ Reduce the number of addresses involved in the address creation.</translation>
         <location filename="../forms/overviewpage.ui" line="273"/>
         <location filename="../forms/overviewpage.ui" line="289"/>
         <source>Your current total balance</source>
-        <translation type="unfinished"></translation>
+        <translation>Your current total balance</translation>
     </message>
     <message>
         <location filename="../forms/overviewpage.ui" line="276"/>
         <source>Total:</source>
-        <translation type="unfinished"></translation>
+        <translation>Total:</translation>
     </message>
     <message>
         <location filename="../forms/overviewpage.ui" line="305"/>
@@ -2405,7 +2404,7 @@ Reduce the number of addresses involved in the address creation.</translation>
     <message>
         <location filename="../bitcoin.cpp" line="188"/>
         <source>Error: Specified data directory &quot;%1&quot; does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error: Specified data directory &quot;%1&quot; does not exist.</translation>
     </message>
 </context>
 <context>
@@ -2702,12 +2701,12 @@ Reduce the number of addresses involved in the address creation.</translation>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="48"/>
         <source>Choose an address from the address book</source>
-        <translation type="unfinished">Choose an address from the address book</translation>
+        <translation>Choose an address from the address book</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="58"/>
         <source>Alt+A</source>
-        <translation type="unfinished">Alt+A</translation>
+        <translation>Alt+A</translation>
     </message>
     <message>
         <source>Paste address from clipboard</source>
@@ -2716,42 +2715,42 @@ Reduce the number of addresses involved in the address creation.</translation>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="17"/>
         <source>Second Authentification</source>
-        <translation type="unfinished"></translation>
+        <translation>Second Authentification</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="23"/>
         <source>You can sign hash of transaction exists in the blockchain with your addresses.</source>
-        <translation type="unfinished"></translation>
+        <translation>You can sign hash of transaction exists in the blockchain with your addresses.</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="38"/>
         <source>The address for authentification (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation type="unfinished"></translation>
+        <translation>The address for authentification (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="79"/>
         <source>Paste hash from clipboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Paste hash from clipboard</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="89"/>
         <source>Alt+P</source>
-        <translation type="unfinished">Alt+P</translation>
+        <translation>Alt+P</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="118"/>
         <source>Copy the current signature to the system clipboard</source>
-        <translation type="unfinished">Copy the current signature to the system clipboard</translation>
+        <translation>Copy the current signature to the system clipboard</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="128"/>
         <source>Alt+C</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt+C</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="142"/>
         <source>Sign the hash</source>
-        <translation type="unfinished"></translation>
+        <translation>Sign the hash</translation>
     </message>
     <message>
         <source>Sign the message to prove you own this 42 address</source>
@@ -2760,68 +2759,68 @@ Reduce the number of addresses involved in the address creation.</translation>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="145"/>
         <source>&amp;Sign Data</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Sign Data</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="159"/>
         <source>Reset all sign message fields</source>
-        <translation type="unfinished">Reset all sign message fields</translation>
+        <translation>Reset all sign message fields</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="162"/>
         <source>Clear &amp;All</source>
-        <translation type="unfinished">Clear &amp;All</translation>
+        <translation>Clear &amp;All</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="29"/>
         <source>Enter a 42 address (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation type="unfinished">Enter a 42 address (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <translation>Enter a 42 address (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="30"/>
         <source>Click &quot;Sign data&quot; to generate signature</source>
-        <translation type="unfinished"></translation>
+        <translation>Click &quot;Sign data&quot; to generate signature</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="80"/>
         <source>The entered address is invalid.</source>
-        <translation type="unfinished">The entered address is invalid.</translation>
+        <translation>The entered address is invalid.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="80"/>
         <location filename="../secondauthdialog.cpp" line="89"/>
         <source>Please check the address and try again.</source>
-        <translation type="unfinished">Please check the address and try again.</translation>
+        <translation>Please check the address and try again.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="89"/>
         <source>The entered address does not refer to a key.</source>
-        <translation type="unfinished">The entered address does not refer to a key.</translation>
+        <translation>The entered address does not refer to a key.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="97"/>
         <source>Wallet unlock was cancelled.</source>
-        <translation type="unfinished">Wallet unlock was cancelled.</translation>
+        <translation>Wallet unlock was cancelled.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="105"/>
         <source>Private key for the entered address is not available.</source>
-        <translation type="unfinished">Private key for the entered address is not available.</translation>
+        <translation>Private key for the entered address is not available.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="115"/>
         <source>No information available about transaction.</source>
-        <translation type="unfinished"></translation>
+        <translation>No information available about transaction.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="127"/>
         <source>Message signing failed.</source>
-        <translation type="unfinished">Message signing failed.</translation>
+        <translation>Message signing failed.</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="132"/>
         <source>Message signed.</source>
-        <translation type="unfinished">Message signed.</translation>
+        <translation>Message signed.</translation>
     </message>
 </context>
 <context>

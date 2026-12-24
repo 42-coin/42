@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.0" language="es">
-<defaultcodec>UTF-8</defaultcodec>
 <context>
     <name>AboutDialog</name>
     <message>
@@ -1049,12 +1048,12 @@ Algunas o todas las claves de:
     <message>
         <location filename="../coincontroldialog.cpp" line="-1"/>
         <source>Edit label</source>
-        <translation type="unfinished"></translation>
+        <translation>Editar etiqueta</translation>
     </message>
     <message>
         <location filename="../coincontroldialog.cpp" line="-1"/>
         <source>New label</source>
-        <translation type="unfinished"></translation>
+        <translation>Nueva etiqueta</translation>
     </message>
     <message>
         <location filename="../coincontroldialog.cpp" line="42"/>

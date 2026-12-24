@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.0" language="ru_RU">
-<defaultcodec>UTF-8</defaultcodec>
 <context>
     <name>AboutDialog</name>
     <message>
@@ -666,12 +665,12 @@ Copyright © 2016-2027 The 42-coin developers</source>
     <message>
         <location filename="../bitcoingui.cpp" line="637"/>
         <source>Current PoW difficulty is %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Текущая сложность PoW: %1.</translation>
     </message>
     <message>
         <location filename="../bitcoingui.cpp" line="638"/>
         <source>Current PoS difficulty is %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Текущая сложность PoS: %1.</translation>
     </message>
     <message numerus="yes">
         <location filename="../bitcoingui.cpp" line="651"/>
@@ -742,7 +741,7 @@ Copyright © 2016-2027 The 42-coin developers</source>
     <message>
         <location filename="../bitcoingui.cpp" line="728"/>
         <source>Stake miner is active&lt;br&gt;%1 inputs being used for mining&lt;br&gt;Network weight is %3</source>
-        <translation type="unfinished"></translation>
+        <translation>Stake-майнер активен&lt;br&gt;Количество входов для майнинга: %1&lt;br&gt;Вес сети %3</translation>
     </message>
     <message>
         <source>Stake miner is active&lt;br&gt;Kernel rate is %1 k/s&lt;br&gt;CD rate is %2 CD/s&lt;br&gt;Network weight is %3</source>
@@ -1051,12 +1050,12 @@ Some or all keys from:
     <message>
         <location filename="../coincontroldialog.cpp" line="-1"/>
         <source>Edit label</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить метку</translation>
     </message>
     <message>
         <location filename="../coincontroldialog.cpp" line="-1"/>
         <source>New label</source>
-        <translation type="unfinished"></translation>
+        <translation>Новая метка</translation>
     </message>
     <message>
         <location filename="../coincontroldialog.cpp" line="42"/>
@@ -1171,7 +1170,7 @@ This label turns red, if the priority is smaller than &quot;medium&quot;.
 
 Помечается красным, если приоритет ниже &quot;medium&quot;.
 
- Это означает, что будет требоваться комиссия как минимум %2.</translation>
+ Это означает, что будет требоваться комиссия как минимум %1.</translation>
     </message>
     <message>
         <location filename="../coincontroldialog.cpp" line="561"/>
@@ -1285,27 +1284,27 @@ This label turns red, if the priority is smaller than &quot;medium&quot;.
     <message>
         <location filename="../intro.cpp" line="68"/>
         <source>A new data directory will be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>Будет создан новый каталог данных.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="90"/>
         <source>name</source>
-        <translation type="unfinished"></translation>
+        <translation>имя</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="92"/>
         <source>Directory already exists. Add %1 if you intend to create a new directory here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Каталог уже существует. Добавьте %1, если хотите создать здесь новый каталог.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="95"/>
         <source>Path already exists, and is not a directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Путь уже существует и не является каталогом.</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="102"/>
         <source>Cannot create data directory here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Здесь невозможно создать каталог данных.</translation>
     </message>
 </context>
 <context>
@@ -1357,64 +1356,64 @@ This label turns red, if the priority is smaller than &quot;medium&quot;.
     <message>
         <location filename="../forms/intro.ui" line="14"/>
         <source>Welcome</source>
-        <translation type="unfinished"></translation>
+        <translation>Добро пожаловать</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="23"/>
         <source>Welcome to 42-qt.</source>
-        <translation type="unfinished"></translation>
+        <translation>Добро пожаловать в 42-qt.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="49"/>
         <source>As this is the first time the program is launched, you can choose where 42-qt will store its data.</source>
-        <translation type="unfinished"></translation>
+        <translation>Так как программа запускается впервые, вы можете выбрать, где 42-qt будет хранить свои данные.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="59"/>
         <source>42-qt will download and store a copy of the 42 block chain. At least %1GB of data will be stored in this directory, and it will grow over time. The wallet will also be stored in this directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>42-qt скачает и сохранит копию цепочки блоков 42. В этом каталоге будет храниться не менее %1 ГБ данных, и со временем объём будет расти. Кошелёк также будет храниться в этом каталоге.</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="69"/>
         <source>Use the default data directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать каталог данных по умолчанию</translation>
     </message>
     <message>
         <location filename="../forms/intro.ui" line="76"/>
         <source>Use a custom data directory:</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать другой каталог данных:</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="184"/>
         <source>42-qt</source>
-        <translation type="unfinished"></translation>
+        <translation>42-qt</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="185"/>
         <source>Error: Specified data directory &quot;%1&quot; cannot be created.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка: не удалось создать указанный каталог данных "%1".</translation>
     </message>
     <message>
         <location filename="../intro.cpp" line="209"/>
         <source>Error</source>
-        <translation type="unfinished">Ошибка</translation>
+        <translation>Ошибка</translation>
     </message>
     <message numerus="yes">
         <location filename="../intro.cpp" line="218"/>
         <source>%n GB of free space available</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Доступно %n ГБ свободного места</numerusform>
+            <numerusform>Доступно %n ГБ свободного места</numerusform>
+            <numerusform>Доступно %n ГБ свободного места</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../intro.cpp" line="221"/>
         <source>(of %n GB needed)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(из %n ГБ требуется)</numerusform>
+            <numerusform>(из %n ГБ требуется)</numerusform>
+            <numerusform>(из %n ГБ требуется)</numerusform>
         </translation>
     </message>
 </context>
@@ -2100,12 +2099,12 @@ Reduce the number of addresses involved in the address creation.</source>
     <message>
         <location filename="../forms/optionsdialog.ui" line="331"/>
         <source>Seeder command:</source>
-        <translation type="unfinished"></translation>
+        <translation>Команда seeder:</translation>
     </message>
     <message>
         <location filename="../forms/optionsdialog.ui" line="341"/>
         <source>Choose ...</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбрать ...</translation>
     </message>
     <message>
         <location filename="../forms/optionsdialog.ui" line="364"/>
@@ -2241,12 +2240,12 @@ Reduce the number of addresses involved in the address creation.</source>
     <message>
         <location filename="../optionsdialog.cpp" line="365"/>
         <source>Choose peer collector application</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите приложение для сбора узлов</translation>
     </message>
     <message>
         <location filename="../optionsdialog.cpp" line="365"/>
         <source>Applications (*.*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Приложения (*.*)</translation>
     </message>
 </context>
 <context>
@@ -2406,7 +2405,7 @@ Reduce the number of addresses involved in the address creation.</source>
     <message>
         <location filename="../bitcoin.cpp" line="188"/>
         <source>Error: Specified data directory &quot;%1&quot; does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка: указанный каталог данных "%1" не существует.</translation>
     </message>
 </context>
 <context>
