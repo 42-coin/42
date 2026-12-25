@@ -532,6 +532,14 @@ static bool ScanUtxoSet(int64_t& nTransactions, int64_t& nTxouts, int64_t& nTota
     nTotalAmount = 0;
     CDataStream ssHash(SER_NETWORK, PROTOCOL_VERSION);
 
+    // hash160 of every bare falcon output seen (coinstake kernels).  A
+    // falcon address is a P2SH of its redeem script, so the bare script
+    // and the P2SH share the same Hash160; P2SH entries with a matching
+    // hash are rendered as falcon (f-) addresses below.
+    std::set<std::string> setFalconHash;
+    // hash160 -> 9-form key of plain P2SH entries, for the merge step
+    std::map<std::string, std::string> mapScriptKeyByHash;
+
     CTxDB txdb("r");
 
     bool fWalkOk = txdb.WalkTxIndex([&](const uint256& txid, const CTxIndex& txindex) -> bool {
@@ -558,12 +566,32 @@ static bool ScanUtxoSet(int64_t& nTransactions, int64_t& nTxouts, int64_t& nTota
             vUnspent.push_back(std::make_pair((uint32_t)n, txout));
             if (pmapAddresses)
             {
-                CTxDestination dest;
-                if (ExtractDestination(txout.scriptPubKey, dest))
+                txnouttype whichType;
+                std::vector<valtype> vSolutions;
+                if (Solver(txout.scriptPubKey, whichType, vSolutions) && whichType == TX_FALCON)
                 {
-                    std::pair<int64_t, int>& entry = (*pmapAddresses)[CBitcoinAddress(dest).ToString()];
+                    // Bare strict falcon output (e.g. a falcon coinstake
+                    // kernel): the script itself is the redeem script, its
+                    // Hash160 is the falcon address script id.
+                    CBitcoinAddress falconAddress;
+                    falconAddress.SetFalconScriptID(CScriptID(uint160(txout.scriptPubKey.GetID())));
+                    std::pair<int64_t, int>& entry = (*pmapAddresses)[falconAddress.ToString()];
                     entry.first += txout.nValue;
                     entry.second++;
+                    setFalconHash.insert(txout.scriptPubKey.GetID().GetHex());
+                }
+                else
+                {
+                    CTxDestination dest;
+                    if (ExtractDestination(txout.scriptPubKey, dest))
+                    {
+                        std::string strAddress = CBitcoinAddress(dest).ToString();
+                        std::pair<int64_t, int>& entry = (*pmapAddresses)[strAddress];
+                        entry.first += txout.nValue;
+                        entry.second++;
+                        if (whichType == TX_SCRIPTHASH)
+                            mapScriptKeyByHash[txout.scriptPubKey.GetID().GetHex()] = strAddress;
+                    }
                 }
                 // nonstandard / unparseable outputs are not attributed to any address
             }
@@ -583,6 +611,29 @@ static bool ScanUtxoSet(int64_t& nTransactions, int64_t& nTxouts, int64_t& nTota
 
     if (!fWalkOk)
         return false;
+
+    // Re-render P2SH entries whose hash160 belongs to a known falcon
+    // script as falcon (f-) addresses; the 9- and f- forms are the same
+    // Hash160 with a different version byte, so the balances merge.
+    if (pmapAddresses)
+    {
+        for (std::set<std::string>::const_iterator it = setFalconHash.begin(); it != setFalconHash.end(); ++it)
+        {
+            CBitcoinAddress falconAddress;
+            falconAddress.SetFalconScriptID(CScriptID(uint160(*it)));
+            std::string strFalcon = falconAddress.ToString();
+            std::map<std::string, std::string>::iterator mi = mapScriptKeyByHash.find(*it);
+            if (mi == mapScriptKeyByHash.end())
+                continue;
+            std::map<std::string, std::pair<int64_t, int> >::iterator ki = pmapAddresses->find(mi->second);
+            if (ki == pmapAddresses->end())
+                continue;
+            std::pair<int64_t, int>& entry = (*pmapAddresses)[strFalcon];
+            entry.first += ki->second.first;
+            entry.second += ki->second.second;
+            pmapAddresses->erase(ki);
+        }
+    }
 
     hashSerialized = Hash(ssHash.begin(), ssHash.end());
     return true;
@@ -643,6 +694,9 @@ Value getrichlist(const Array& params, bool fHelp)
         throw runtime_error(
             "getrichlist [count=100]\n"
             "Returns the addresses with the largest unspent balances.\n"
+            "Falcon addresses are shown in their f- form when identifiable\n"
+            "from bare falcon outputs (e.g. staking kernels), other\n"
+            "pay-to-script-hash outputs appear in their 9- form.\n"
             "Note this call may take some time on first use.");
 
     int nCount = params.size() > 0 ? params[0].get_int() : 100;
