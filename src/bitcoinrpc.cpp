@@ -508,8 +508,19 @@ void StartRPCServer()
 
     std::string host = GetArg("-rpchost", "127.0.0.1");
     int port = GetArg("-rpcport", GetDefaultRPCPort());
+    int32_t rpcMaxConnections = GetArgInt("-rpcmaxconnections", 128);
+    if (rpcMaxConnections <= 0)
+    {
+        uiInterface.ThreadSafeMessageBox(
+            _("Invalid -rpcmaxconnections value; expected a positive integer."),
+            _("Error"), CClientUIInterface::OK | CClientUIInterface::MODAL);
+        StartShutdown();
+        return;
+    }
 
-    g_server = std::make_unique<ix::HttpServer>(port, host);
+    g_server = std::make_unique<ix::HttpServer>(
+        port, host, ix::SocketServer::kDefaultTcpBacklog,
+        static_cast<size_t>(rpcMaxConnections));
 
     LOCK(cs_THREAD_RPCHANDLER);
 
