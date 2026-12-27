@@ -1707,6 +1707,10 @@ Dieses Feld wird rot, wenn die Priorität kleiner als „mittel“ ist.
 <context>
     <name>MultisigDialog</name>
     <message>
+        <source>The post-quantum zone is active: sending to legacy (non-Falcon) addresses is disabled. Use a Falcon address (f...) instead.</source>
+        <translation>Die Post-Quanten-Zone ist aktiv: Das Senden an veraltete (nicht-Falcon)-Adressen ist deaktiviert. Verwenden Sie stattdessen eine Falcon-Adresse (f...).</translation>
+    </message>
+    <message>
         <location filename="../forms/multisigdialog.ui" line="14"/>
         <source>Multisig</source>
         <translation>Multisig</translation>

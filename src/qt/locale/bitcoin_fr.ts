@@ -1707,6 +1707,10 @@ Ce libellé devient rouge si la priorité est inférieure à « moyenne ».
 <context>
     <name>MultisigDialog</name>
     <message>
+        <source>The post-quantum zone is active: sending to legacy (non-Falcon) addresses is disabled. Use a Falcon address (f...) instead.</source>
+        <translation>La zone post-quantique est active : l’envoi vers des adresses historiques (non Falcon) est désactivé. Utilisez plutôt une adresse Falcon (f...).</translation>
+    </message>
+    <message>
         <location filename="../forms/multisigdialog.ui" line="14"/>
         <source>Multisig</source>
         <translation>Multisig</translation>

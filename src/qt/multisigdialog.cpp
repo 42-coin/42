@@ -537,6 +537,23 @@ void MultisigDialog::on_sendTransactionButton_clicked()
     }
     uint256 txHash = tx.GetHash();
 
+    // In the falcon (post-quantum) zone every output must be P2SH;
+    // reject transactions that still pay to legacy addresses instead of
+    // letting the node refuse them silently.
+    if(IsFalconZoneActive(GetAdjustedTime()))
+    {
+        for(const CTxOut& txout : tx.vout)
+        {
+            if(!txout.IsEmpty() && !txout.scriptPubKey.IsPayToScriptHash())
+            {
+                QMessageBox::warning(this, tr("Send Coins"),
+                    tr("The post-quantum zone is active: sending to legacy (non-Falcon) addresses is disabled. Use a Falcon address (f...) instead."),
+                    QMessageBox::Ok, QMessageBox::Ok);
+                return;
+            }
+        }
+    }
+
     // Check if the transaction is already in the blockchain
     CTransaction existingTx;
     uint256 blockHash = 0;
