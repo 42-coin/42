@@ -6,6 +6,8 @@
 #include <vector>
 
 #include "addresstablemodel.h"
+#include "coincontrol.h"
+#include "coincontroldialog.h"
 #include "base58.h"
 #include "key.h"
 #include "main.h"
@@ -570,6 +572,12 @@ void MultisigDialog::on_sendTransactionButton_clicked()
     SyncWithWallets(tx, NULL, true);
     //(CInv(MSG_TX, txHash), tx);
     RelayTransaction(tx, txHash);
+
+    // Drop the inputs spent here from the Coin Control selection,
+    // otherwise they stay selected in the Send dialog although already
+    // spent and can no longer be unchecked in the Coin Control tree.
+    for(const CTxIn& txin : tx.vin)
+        CoinControlDialog::coinControl->UnSelect(const_cast<COutPoint&>(txin.prevout));
 }
 
 MultisigInputEntry * MultisigDialog::addInput()
