@@ -25,10 +25,10 @@ if [ -e "$(which git)" ]; then
     # clean 'dirty' status of touched files that haven't been modified
     git diff >/dev/null 2>/dev/null 
 
-    # get a string like "v0.6.0-66-g59887e8"
-    DESC="$(git describe 2>/dev/null)"
+    # get a string like "v0.13.0-66-g59887e8" (--tags: lightweight tags, --always: fall back to the short hash, --dirty: mark modified trees)
+    DESC="$(git describe --tags --always --dirty 2>/dev/null)"
 
-    # get a string like "2012-04-10 16:27:19 +0200"
+    # get a string like "2027-04-10 16:27:19 +0200"
     TIME="$(git log -n 1 --format="%ci")"
 fi
 
