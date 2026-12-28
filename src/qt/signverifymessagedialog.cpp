@@ -116,7 +116,7 @@ void SignVerifyMessageDialog::on_signMessageButton_SM_clicked()
         return;
     }
     CKeyID keyID;
-    if (!addr.GetKeyID(keyID))
+    if (!addr.IsFalconScript() && !addr.GetKeyID(keyID))
     {
         ui->addressIn_SM->setValid(false);
         ui->statusLabel_SM->setStyleSheet("QLabel { color: red; }");
@@ -132,6 +132,44 @@ void SignVerifyMessageDialog::on_signMessageButton_SM_clicked()
         return;
     }
 
+    CHashWriter ss(SER_GETHASH, 0);
+    ss << strMessageMagic;
+    ss << ui->messageIn_SM->document()->toPlainText().toStdString();
+
+    if (addr.IsFalconScript())
+    {
+        CScriptID scriptID;
+        CScript scriptRedeem;
+        CFalconKeyID falconID;
+        CFalconKey keyFalcon;
+        if (!addr.GetFalconScriptID(scriptID)
+            || !pwalletMain->GetCScript(scriptID, scriptRedeem)
+            || !IsStrictFalconScript(scriptRedeem, falconID)
+            || !pwalletMain->GetFalconKey(falconID, keyFalcon))
+        {
+            ui->statusLabel_SM->setStyleSheet("QLabel { color: red; }");
+            ui->statusLabel_SM->setText(tr("Private key for the entered address is not available."));
+            return;
+        }
+
+        std::vector<unsigned char> vchSig;
+        if (!keyFalcon.Sign(ss.GetHash(), vchSig))
+        {
+            ui->statusLabel_SM->setStyleSheet("QLabel { color: red; }");
+            ui->statusLabel_SM->setText(QString("<nobr>") + tr("Message signing failed.") + QString("</nobr>"));
+            return;
+        }
+
+        std::vector<unsigned char> vchBlob(keyFalcon.GetPubKey());
+        vchBlob.insert(vchBlob.end(), vchSig.begin(), vchSig.end());
+
+        ui->statusLabel_SM->setStyleSheet("QLabel { color: green; }");
+        ui->statusLabel_SM->setText(QString("<nobr>") + tr("Message signed.") + QString("</nobr>"));
+
+        ui->signatureOut_SM->setText(QString::fromStdString(EncodeBase64(&vchBlob[0], vchBlob.size())));
+        return;
+    }
+
     CKey key;
     if (!pwalletMain->GetKey(keyID, key))
     {
@@ -139,10 +177,6 @@ void SignVerifyMessageDialog::on_signMessageButton_SM_clicked()
         ui->statusLabel_SM->setText(tr("Private key for the entered address is not available."));
         return;
     }
-
-    CHashWriter ss(SER_GETHASH, 0);
-    ss << strMessageMagic;
-    ss << ui->messageIn_SM->document()->toPlainText().toStdString();
 
     std::vector<unsigned char> vchSig;
     if (!key.SignCompact(ss.GetHash(), vchSig))
@@ -196,15 +230,6 @@ void SignVerifyMessageDialog::on_verifyMessageButton_VM_clicked()
         ui->statusLabel_VM->setText(tr("The entered address is invalid.") + QString(" ") + tr("Please check the address and try again."));
         return;
     }
-    CKeyID keyID;
-    if (!addr.GetKeyID(keyID))
-    {
-        ui->addressIn_VM->setValid(false);
-        ui->statusLabel_VM->setStyleSheet("QLabel { color: red; }");
-        ui->statusLabel_VM->setText(tr("The entered address does not refer to a key.") + QString(" ") + tr("Please check the address and try again."));
-        return;
-    }
-
     bool fInvalid = false;
     std::vector<unsigned char> vchSig = DecodeBase64(ui->signatureIn_VM->text().toStdString().c_str(), &fInvalid);
 
@@ -219,6 +244,37 @@ void SignVerifyMessageDialog::on_verifyMessageButton_VM_clicked()
     CHashWriter ss(SER_GETHASH, 0);
     ss << strMessageMagic;
     ss << ui->messageIn_VM->document()->toPlainText().toStdString();
+
+    if (vchSig.size() > FALCON512_PUBKEY_SIZE)
+    {
+        // Falcon-512: blob is pubkey || signature
+        std::vector<unsigned char> vchFalconPub(vchSig.begin(), vchSig.begin() + FALCON512_PUBKEY_SIZE);
+        std::vector<unsigned char> vchFalconSig(vchSig.begin() + FALCON512_PUBKEY_SIZE, vchSig.end());
+        CScriptID scriptID;
+        if (vchFalconSig.empty() || vchFalconSig.size() > FALCON512_SIG_MAX_SIZE
+            || !addr.IsFalconScript()
+            || !addr.GetFalconScriptID(scriptID)
+            || scriptID != BuildFalconRedeemScript(CFalconKey::MakeKeyID(vchFalconPub)).GetID()
+            || !CFalconKey::Verify(vchFalconSig, ss.GetHash().begin(), sizeof(uint256), vchFalconPub))
+        {
+            ui->statusLabel_VM->setStyleSheet("QLabel { color: red; }");
+            ui->statusLabel_VM->setText(QString("<nobr>") + tr("Message verification failed.") + QString("</nobr>"));
+            return;
+        }
+
+        ui->statusLabel_VM->setStyleSheet("QLabel { color: green; }");
+        ui->statusLabel_VM->setText(QString("<nobr>") + tr("Message verified.") + QString("</nobr>"));
+        return;
+    }
+
+    CKeyID keyID;
+    if (!addr.GetKeyID(keyID))
+    {
+        ui->addressIn_VM->setValid(false);
+        ui->statusLabel_VM->setStyleSheet("QLabel { color: red; }");
+        ui->statusLabel_VM->setText(tr("The entered address does not refer to a key.") + QString(" ") + tr("Please check the address and try again."));
+        return;
+    }
 
     CPubKey key;
     if (!key.SetCompactSignature(ss.GetHash(), vchSig))

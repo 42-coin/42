@@ -426,7 +426,10 @@ Value signmessage(const Array& params, bool fHelp)
     if (fHelp || params.size() != 2)
         throw std::runtime_error(
             "signmessage <42address> <message>\n"
-            "Sign a message with the private key of an address");
+            "Sign a message with the private key of an address.\n"
+            "Falcon (f...) addresses are signed with Falcon-512: the result is the\n"
+            "base64 encoding of the Falcon public key followed by the signature.\n"
+            "Legacy addresses keep producing compact ECDSA signatures");
 
     EnsureWalletIsUnlocked();
 
@@ -437,6 +440,35 @@ Value signmessage(const Array& params, bool fHelp)
     if (!addr.IsValid())
         throw JSONRPCError(RPC_TYPE_ERROR, "Invalid address");
 
+    CDataStream ss(SER_GETHASH, 0);
+    ss << strMessageMagic;
+    ss << strMessage;
+    uint256 hash = Hash(ss.begin(), ss.end());
+
+    if (addr.IsFalconScript())
+    {
+        CScriptID scriptID;
+        if (!addr.GetFalconScriptID(scriptID))
+            throw JSONRPCError(RPC_TYPE_ERROR, "Address does not refer to key");
+
+        CScript scriptRedeem;
+        CFalconKeyID falconID;
+        if (!pwalletMain->GetCScript(scriptID, scriptRedeem) || !IsStrictFalconScript(scriptRedeem, falconID))
+            throw JSONRPCError(RPC_WALLET_ERROR, "Falcon redeem script not found");
+
+        CFalconKey keyFalcon;
+        if (!pwalletMain->GetFalconKey(falconID, keyFalcon))
+            throw JSONRPCError(RPC_WALLET_ERROR, "Private key not available");
+
+        std::vector<unsigned char> vchSig;
+        if (!keyFalcon.Sign(hash, vchSig))
+            throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Sign failed");
+
+        std::vector<unsigned char> vchBlob(keyFalcon.GetPubKey());
+        vchBlob.insert(vchBlob.end(), vchSig.begin(), vchSig.end());
+        return EncodeBase64(&vchBlob[0], vchBlob.size());
+    }
+
     CKeyID keyID;
     if (!addr.GetKeyID(keyID))
         throw JSONRPCError(RPC_TYPE_ERROR, "Address does not refer to key");
@@ -445,12 +477,8 @@ Value signmessage(const Array& params, bool fHelp)
     if (!pwalletMain->GetKey(keyID, key))
         throw JSONRPCError(RPC_WALLET_ERROR, "Private key not available");
 
-    CDataStream ss(SER_GETHASH, 0);
-    ss << strMessageMagic;
-    ss << strMessage;
-
     std::vector<unsigned char> vchSig;
-    if (!key.SignCompact(Hash(ss.begin(), ss.end()), vchSig))
+    if (!key.SignCompact(hash, vchSig))
         throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Sign failed");
 
     return EncodeBase64(&vchSig[0], vchSig.size());
@@ -461,7 +489,10 @@ Value verifymessage(const Array& params, bool fHelp)
     if (fHelp || params.size() != 3)
         throw std::runtime_error(
             "verifymessage <42address> <signature> <message>\n"
-            "Verify a signed message");
+            "Verify a signed message.\n"
+            "Accepts both compact ECDSA signatures and Falcon-512 signatures\n"
+            "(base64 of the Falcon public key followed by the signature, as\n"
+            "returned by signmessage for f... addresses)");
 
     std::string strAddress  = params[0].get_str();
     std::string strSign     = params[1].get_str();
@@ -470,10 +501,6 @@ Value verifymessage(const Array& params, bool fHelp)
     CBitcoinAddress addr(strAddress);
     if (!addr.IsValid())
         throw JSONRPCError(RPC_TYPE_ERROR, "Invalid address");
-
-    CKeyID keyID;
-    if (!addr.GetKeyID(keyID))
-        throw JSONRPCError(RPC_TYPE_ERROR, "Address does not refer to key");
 
     bool fInvalid = false;
     std::vector<unsigned char> vchSig = DecodeBase64(strSign.c_str(), &fInvalid);
@@ -484,9 +511,35 @@ Value verifymessage(const Array& params, bool fHelp)
     CDataStream ss(SER_GETHASH, 0);
     ss << strMessageMagic;
     ss << strMessage;
+    uint256 hash = Hash(ss.begin(), ss.end());
+
+    if (vchSig.size() > FALCON512_PUBKEY_SIZE)
+    {
+        // Falcon-512: blob is pubkey || signature
+        std::vector<unsigned char> vchFalconPub(vchSig.begin(), vchSig.begin() + FALCON512_PUBKEY_SIZE);
+        std::vector<unsigned char> vchFalconSig(vchSig.begin() + FALCON512_PUBKEY_SIZE, vchSig.end());
+        if (vchFalconSig.empty() || vchFalconSig.size() > FALCON512_SIG_MAX_SIZE || !addr.IsFalconScript())
+            return false;
+        CScriptID scriptID;
+        if (!addr.GetFalconScriptID(scriptID))
+            return false;
+        // the pubkey must hash to the falcon key id of the address's redeem script
+        CScript scriptRedeem = BuildFalconRedeemScript(CFalconKey::MakeKeyID(vchFalconPub));
+        if (scriptRedeem.GetID() != scriptID)
+            return false;
+        return CFalconKey::Verify(vchFalconSig, hash.begin(), hash.size(), vchFalconPub);
+    }
+
+    // legacy compact ECDSA (recovers the public key)
+    if (addr.IsFalconScript())
+        return false; // truncated or otherwise malformed falcon blob
+
+    CKeyID keyID;
+    if (!addr.GetKeyID(keyID))
+        throw JSONRPCError(RPC_TYPE_ERROR, "Address does not refer to key");
 
     CPubKey key;
-    if (!key.SetCompactSignature(Hash(ss.begin(), ss.end()), vchSig))
+    if (!key.SetCompactSignature(hash, vchSig))
         return false;
 
     return (key.GetID() == keyID);
