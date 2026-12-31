@@ -105,6 +105,7 @@ const char* GetTxnOutputType(txnouttype t)
     case TX_MULTISIG: return "multisig";
     case TX_NULL_DATA: return "nulldata";
     case TX_FALCON: return "falcon";
+    case TX_FALCON_HTLC: return "falconhtlc";
     }
     return NULL;
 }
@@ -1380,6 +1381,17 @@ bool Solver(const CScript& scriptPubKey, txnouttype& typeRet, std::vector<std::v
         return true;
     }
 
+    CFalconKeyID kidClaim, kidRefund;
+    if (IsFalconHTLCScript(scriptPubKey, kidClaim, kidRefund))
+    {
+        typeRet = TX_FALCON_HTLC;
+        std::vector<unsigned char> claimBytes(kidClaim.begin(), kidClaim.end());
+        std::vector<unsigned char> refundBytes(kidRefund.begin(), kidRefund.end());
+        vSolutionsRet.push_back(claimBytes);
+        vSolutionsRet.push_back(refundBytes);
+        return true;
+    }
+
     // Shortcut for pay-to-script-hash, which are more constrained than the other types:
     // it is always OP_HASH160 20 [20 byte hash] OP_EQUAL
     if (scriptPubKey.IsPayToScriptHash())
@@ -1602,6 +1614,10 @@ bool Solver(const CKeyStore& keystore, const CScript& scriptPubKey, const uint25
     case TX_MULTISIG:
         scriptSigRet << OP_0; // work around CHECKMULTISIG bug
         return (SignN(vSolutions, keystore, hash, nHashType, scriptSigRet));
+    case TX_FALCON_HTLC:
+        // The wallet cannot assemble a Falcon-HTLC scriptSig automatically:
+        // claiming requires the secret, refunding requires a CLTV-aware stack.
+        return false;
     case TX_FALCON:
         {
             CFalconKey keyFalcon;
@@ -1676,6 +1692,79 @@ bool IsStrictFalconScript(const CScript& script, CFalconKeyID& keyIDRet)
     return true;
 }
 
+// Matches one falcon verification block of the HTLC template:
+// <16B salt> OP_DROP <32B kid> OP_FALCONVERIFY OP_FALCONMARKER OP_DROP×5
+static bool MatchFalconVerifyBlock(const CScript& script, CScript::const_iterator& pc, CFalconKeyID& kidRet)
+{
+    opcodetype opcode;
+    std::vector<unsigned char> vch;
+
+    if (!script.GetOp(pc, opcode, vch) || vch.size() != 16)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_DROP)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || vch.size() != 32)
+        return false;
+    std::vector<unsigned char> vchKid = vch;
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_FALCONVERIFY)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_FALCONMARKER)
+        return false;
+    for (int i = 0; i < 5; i++)
+        if (!script.GetOp(pc, opcode, vch) || opcode != OP_DROP)
+            return false;
+
+    kidRet = CFalconKeyID((uint256(vchKid)));
+    return true;
+}
+
+bool IsFalconHTLCScript(const CScript& script, CFalconKeyID& kidClaimRet, CFalconKeyID& kidRefundRet)
+{
+    CScript::const_iterator pc = script.begin();
+    opcodetype opcode;
+    std::vector<unsigned char> vch;
+
+    // OP_IF OP_SHA256 <32B secretHash> OP_EQUALVERIFY
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_IF)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_SHA256)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || vch.size() != 32)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_EQUALVERIFY)
+        return false;
+
+    // claim branch falcon block
+    if (!MatchFalconVerifyBlock(script, pc, kidClaimRet))
+        return false;
+
+    // OP_ELSE <locktime> OP_CHECKLOCKTIMEVERIFY OP_DROP
+    // locktime is a minimal little-endian script number of at most 4 bytes
+    // (t42 CastToBigNum limit), pushed as OP_0 or a direct data push
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_ELSE)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || opcode > OP_PUSHDATA4 || vch.size() > 4)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_CHECKLOCKTIMEVERIFY)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_DROP)
+        return false;
+
+    // refund branch falcon block
+    if (!MatchFalconVerifyBlock(script, pc, kidRefundRet))
+        return false;
+
+    // OP_ENDIF OP_1, then end of script
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_ENDIF)
+        return false;
+    if (!script.GetOp(pc, opcode, vch) || opcode != OP_1)
+        return false;
+    if (pc != script.end())
+        return false;
+
+    return true;
+}
+
 int ScriptSigArgsExpected(txnouttype t, const std::vector<std::vector<unsigned char> >& vSolutions)
 {
     switch (t)
@@ -1699,6 +1788,12 @@ int ScriptSigArgsExpected(txnouttype t, const std::vector<std::vector<unsigned c
         // 4 chunks pushed by Solver; the redeem script push is added
         // separately by SignSignature for P2SH spends (base count 1).
         return 4;
+    case TX_FALCON_HTLC:
+        // Refund shape: 4 chunks + OP_0 selector (base count 1 for the
+        // redeem push gives 6 stack items). Claim pushes the secret and
+        // an OP_1 selector instead, giving 7; AreInputsStandard accepts
+        // both sizes for this type.
+        return 5;
     }
     return -1;
 }
@@ -1824,6 +1919,16 @@ isminetype IsMine(const CKeyStore &keystore, const CScript& scriptPubKey)
     {
         CFalconKeyID falconKeyID((uint256(vSolutions[0])));
         if (keystore.HaveFalconKey(falconKeyID))
+            return MINE_SPENDABLE;
+        break;
+    }
+    case TX_FALCON_HTLC:
+    {
+        // vSolutions = [claim key id, refund key id]; the output counts as
+        // ours if the wallet holds either falcon key of the contract.
+        CFalconKeyID kidClaim((uint256(vSolutions[0])));
+        CFalconKeyID kidRefund((uint256(vSolutions[1])));
+        if (keystore.HaveFalconKey(kidClaim) || keystore.HaveFalconKey(kidRefund))
             return MINE_SPENDABLE;
         break;
     }
@@ -2264,6 +2369,7 @@ static CScript CombineSignatures(const CScript& scriptPubKey, const CTransaction
     case TX_PUBKEY_DROP:
     case TX_PUBKEYHASH:
     case TX_FALCON:
+    case TX_FALCON_HTLC:
         // Signatures are bigger than placeholders or empty scripts:
         if (sigs1.empty() || sigs1[0].empty())
             return PushAll(sigs2);

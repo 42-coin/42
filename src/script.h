@@ -107,7 +107,8 @@ enum txnouttype
     TX_SCRIPTHASH,
     TX_MULTISIG,
     TX_NULL_DATA,
-    TX_FALCON
+    TX_FALCON,
+    TX_FALCON_HTLC
 };
 
 const char* GetTxnOutputType(txnouttype t);
@@ -639,6 +640,14 @@ bool IsCanonicalSignature(const std::vector<unsigned char> &vchSig, unsigned int
 bool EvalScript(std::vector<std::vector<unsigned char> >& stack, const CScript& script, const CTransaction& txTo, unsigned int nIn, unsigned int flags, int nHashType);
 CScript BuildFalconRedeemScript(const CFalconKeyID& keyID);
 bool IsStrictFalconScript(const CScript& script, CFalconKeyID& keyIDRet);
+// Recognizes the Falcon-HTLC redeem script emitted by coin42-falcon
+// FalconHtlc::new(): OP_IF SHA256 <32B secretHash> EQUALVERIFY
+// <falcon block (claim)> OP_ELSE <locktime> CHECKLOCKTIMEVERIFY DROP
+// <falcon block (refund)> OP_ENDIF OP_1, where a falcon block is
+// <16B salt> OP_DROP <32B kid> OP_FALCONVERIFY OP_FALCONMARKER OP_DROP×5.
+// Policy-only recognizer (mempool relay); consensus accepts these scripts
+// without it. Returns the claim and refund key IDs.
+bool IsFalconHTLCScript(const CScript& script, CFalconKeyID& kidClaimRet, CFalconKeyID& kidRefundRet);
 bool Solver(const CScript& scriptPubKey, txnouttype& typeRet, std::vector<std::vector<unsigned char> >& vSolutionsRet);
 int ScriptSigArgsExpected(txnouttype t, const std::vector<std::vector<unsigned char> >& vSolutions);
 bool IsStandard(const CScript& scriptPubKey, txnouttype& whichType);

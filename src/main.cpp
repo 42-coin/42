@@ -432,13 +432,17 @@ bool CTransaction::AreInputsStandard(const MapPrevTx& mapInputs, int64_t nSpendT
         if (!EvalScript(stack, vin[i].scriptSig, *this, i, false, 0))
             return false;
 
+        // Falcon-HTLC spends have two valid scriptSig shapes (claim pushes
+        // the secret and an OP_1 selector, refund only an OP_0 selector),
+        // so the expected stack size is not a single number for them.
+        txnouttype whichType2 = TX_NONSTANDARD;
+
         if (whichType == TX_SCRIPTHASH)
         {
             if (stack.empty())
                 return false;
             CScript subscript(stack.back().begin(), stack.back().end());
             std::vector<std::vector<unsigned char> > vSolutions2;
-            txnouttype whichType2;
             if (!Solver(subscript, whichType2, vSolutions2))
                 return false;
             if (whichType2 == TX_SCRIPTHASH)
@@ -447,9 +451,10 @@ bool CTransaction::AreInputsStandard(const MapPrevTx& mapInputs, int64_t nSpendT
             if (nSpendTime > 0 && IsFalconZoneActive(nSpendTime))
             {
                 CScript scriptRedeem;
-                CFalconKeyID falconKeyID;
+                CFalconKeyID falconKeyID, kidClaim, kidRefund;
                 if (!GetRedeemScriptFromScriptSig(vin[i].scriptSig, scriptRedeem) ||
-                    !IsStrictFalconScript(scriptRedeem, falconKeyID))
+                    (!IsStrictFalconScript(scriptRedeem, falconKeyID) &&
+                     !IsFalconHTLCScript(scriptRedeem, kidClaim, kidRefund)))
                     return false;
             }
 
@@ -460,7 +465,15 @@ bool CTransaction::AreInputsStandard(const MapPrevTx& mapInputs, int64_t nSpendT
             nArgsExpected += tmpExpected;
         }
 
-        if (stack.size() != (unsigned int)nArgsExpected)
+        if (whichType2 == TX_FALCON_HTLC)
+        {
+            // refund: 4 chunks + selector + redeem = nArgsExpected stack items;
+            // claim additionally pushes the secret = nArgsExpected + 1
+            if (stack.size() != (unsigned int)nArgsExpected &&
+                stack.size() != (unsigned int)nArgsExpected + 1)
+                return false;
+        }
+        else if (stack.size() != (unsigned int)nArgsExpected)
             return false;
     }
 
