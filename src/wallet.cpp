@@ -3621,7 +3621,10 @@ void CWallet::ClearOrphans()
     }
 
     for(auto it = orphans.begin(); it != orphans.end(); ++it)
-        EraseFromWallet(*it);
+    {
+        if (EraseFromWallet(*it))
+            NotifyTransactionChanged(this, *it, CT_DELETED);
+    }
 }
 
 

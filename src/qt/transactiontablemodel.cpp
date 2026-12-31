@@ -270,8 +270,14 @@ void TransactionTableModel::updateConfirmations()
 
 void TransactionTableModel::refresh()
 {
+    // Cached rows are rebuilt from scratch, so views and proxies must be told
+    // that the whole table changed. Without the reset, proxies keep their stale
+    // row mapping and render blank "[0.00 42]" rows (e.g. on the overview page
+    // after clearing orphans; the transaction view survives only because its
+    // proxy is recreated).
+    beginResetModel();
     priv->refreshWallet();
-    emit dataChanged(index(0, 0), index(priv->size() - 1, Amount));
+    endResetModel();
 }
 
 int TransactionTableModel::rowCount(const QModelIndex &parent) const
