@@ -127,36 +127,25 @@ Value getnewaddress(const Array& params, bool fHelp)
         strAccount = AccountFromValue(params[0]);
 
     if (!pwalletMain->IsLocked())
-        pwalletMain->TopUpKeyPool();
+        pwalletMain->TopUpFalconKeyPool();
 
-    // Generate a new post-quantum (Falcon-512) address that is added to wallet
-    CFalconKey newKey;
+    // Generate a new post-quantum (Falcon-512) address that is added to the
+    // wallet.  The key is reserved from the falcon key pool when possible so
+    // that earlier wallet backups still contain it; otherwise a fresh key is
+    // generated on the spot.
     CBitcoinAddress address;
-    if (!pwalletMain->GenerateNewFalconKey(newKey, address))
-        throw JSONRPCError(RPC_WALLET_ERROR, "Error: failed to generate falcon key");
-
-    pwalletMain->SetAddressBookName(address, strAccount);
-
-    return address.ToString();
-}
-
-Value getnewfalconaddress(const Array& params, bool fHelp)
-{
-    if (fHelp || params.size() > 1)
-        throw std::runtime_error(
-            "getnewfalconaddress [account]\n"
-            "Returns a new post-quantum (Falcon-512) 42 address for receiving payments.  "
-            "If [account] is specified (recommended), it is added to the address book "
-            "so payments received with the address will be credited to [account].");
-
-    std::string strAccount;
-    if (params.size() > 0)
-        strAccount = AccountFromValue(params[0]);
-
-    CFalconKey newKey;
-    CBitcoinAddress address;
-    if (!pwalletMain->GenerateNewFalconKey(newKey, address))
-        throw JSONRPCError(RPC_WALLET_ERROR, "Error: failed to generate falcon key");
+    CFalconKeyID keyID;
+    if (pwalletMain->ReserveFalconKeyFromPool(keyID))
+    {
+        CScript scriptRedeem = BuildFalconRedeemScript(keyID);
+        address.SetFalconScriptID(scriptRedeem.GetID());
+    }
+    else
+    {
+        CFalconKey newKey;
+        if (!pwalletMain->GenerateNewFalconKey(newKey, address))
+            throw JSONRPCError(RPC_WALLET_ERROR, "Error: failed to generate falcon key");
+    }
 
     pwalletMain->SetAddressBookName(address, strAccount);
 

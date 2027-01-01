@@ -52,6 +52,34 @@ public:
     )
 };
 
+/** A falcon key pool entry (the falcon key itself is stored like any other
+ *  wallet falcon key; the pool record only tracks its id and birth time) */
+class CFalconKeyPool
+{
+public:
+    int64_t nTime;
+    CFalconKeyID keyID;
+
+    CFalconKeyPool()
+    {
+        nTime = GetTime();
+    }
+
+    CFalconKeyPool(const CFalconKeyID& keyIDIn)
+    {
+        nTime = GetTime();
+        keyID = keyIDIn;
+    }
+
+    IMPLEMENT_SERIALIZE
+    (
+        if (!(nType & SER_GETHASH))
+            READWRITE(nVersion);
+        READWRITE(nTime);
+        READWRITE(keyID);
+    )
+};
+
 /** A CWallet is an extension of a keystore, which also maintains a set of transactions and balances,
  * and provides the ability to create new transactions.
  */
@@ -95,6 +123,7 @@ public:
     std::string strWalletFile;
 
     std::set<int64_t> setKeyPool;
+    std::set<int64_t> setFalconKeyPool;
     /*
     std::map<CKeyID, CKeyMetadata> mapKeyMetadata;
     std::map<CMalleableKeyView, CKeyMetadata> mapMalleableKeyMetadata;
@@ -167,6 +196,14 @@ public:
     bool LoadCryptedFalconKey(const CFalconKeyID& keyID, const std::vector<unsigned char>& vchPubKey, const std::vector<unsigned char>& vchCryptedSecret);
     bool AddCryptedFalconKey(const CFalconKeyID& keyID, const std::vector<unsigned char>& vchPubKey, const std::vector<unsigned char>& vchCryptedSecret);
     bool GetFalconChangeScript(CScript& scriptChange, bool fFresh = false);
+    // Falcon key pool: pre-generated falcon-512 keys kept in the wallet file
+    // so that backups taken earlier still cover keys handed out later (falcon
+    // change destinations and getnewaddress) - the same guarantee the EC key
+    // pool gives to pre-fork wallets.
+    bool TopUpFalconKeyPool(unsigned int nSize = 0);
+    bool ReserveFalconKeyFromPool(CFalconKeyID& keyIDRet);
+    void GetFalconReserveKeys(std::set<CFalconKeyID>& setAddress) const;
+    unsigned int GetFalconKeyPoolSize() const { return (unsigned int)(setFalconKeyPool.size()); }
     bool IsFalconCoin(const CTxOut& txout) const;
     // Diagnostics: 0 = falcon coin, 1 = not P2SH, 2 = redeem script not in wallet,
     // 3 = redeem script is not a strict falcon script, 4 = falcon key missing

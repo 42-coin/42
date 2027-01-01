@@ -198,6 +198,23 @@ bool CWalletDB::ErasePool(int64_t nPool)
     return Erase(std::make_pair(std::string("pool"), nPool));
 }
 
+bool CWalletDB::ReadFalconPool(int64_t nPool, CFalconKeyPool &keypool)
+{
+    return Read(std::make_pair(std::string("fpool"), nPool), keypool);
+}
+
+bool CWalletDB::WriteFalconPool(int64_t nPool, const CFalconKeyPool &keypool)
+{
+    nWalletDBUpdated++;
+    return Write(std::make_pair(std::string("fpool"), nPool), keypool);
+}
+
+bool CWalletDB::EraseFalconPool(int64_t nPool)
+{
+    nWalletDBUpdated++;
+    return Erase(std::make_pair(std::string("fpool"), nPool));
+}
+
 bool CWalletDB::WriteMinVersion(int nVersion)
 {
     return Write(std::string("minversion"), nVersion);
@@ -658,6 +675,14 @@ ReadKeyValue(CWallet* pwallet, CDataStream& ssKey, CDataStream& ssValue,
                 pwallet->mapKeyMetadata[addr] = CKeyMetadata(keypool.nTime);
 
         }
+        else if (strType == "fpool")
+        {
+            int64_t nIndex;
+            ssKey >> nIndex;
+            CFalconKeyPool keypool;
+            ssValue >> keypool;
+            pwallet->setFalconKeyPool.insert(nIndex);
+        }
         else if (strType == "version")
         {
             ssValue >> wss.nFileVersion;
@@ -987,9 +1012,11 @@ bool DumpWallet(CWallet* pwallet, const std::string& strDest)
 
     std::map<CBitcoinAddress, int64_t> mapAddresses;
     std::set<CKeyID> setKeyPool;
+    std::set<CFalconKeyID> setFalconPool;
 
     pwallet->GetAddresses(mapAddresses);
     pwallet->GetAllReserveKeys(setKeyPool);
+    pwallet->GetFalconReserveKeys(setFalconPool);
 
     // sort time/key pairs
     std::vector<std::pair<int64_t, CBitcoinAddress> > vAddresses;
@@ -1051,6 +1078,8 @@ bool DumpWallet(CWallet* pwallet, const std::string& strDest)
             file << CBitcoinFalconKey(keyFalcon).ToString();
             if (pwallet->mapAddressBook.count(addr))
                 file << strprintf(" %s label=%s # addr=%s\n", strTime.c_str(), EncodeDumpString(pwallet->mapAddressBook[addr]).c_str(), strAddr.c_str());
+            else if (setFalconPool.count(falconKeyID))
+                file << strprintf(" %s reserve=1 # addr=%s\n", strTime.c_str(), strAddr.c_str());
             else
                 file << strprintf(" %s # addr=%s\n", strTime.c_str(), strAddr.c_str());
         }

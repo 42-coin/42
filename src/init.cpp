@@ -297,6 +297,7 @@ std::string HelpMessage()
         "  -confchange            " + _("Require a confirmations for change (default: 0)") + "\n" +
         "  -upgradewallet         " + _("Upgrade wallet to latest format") + "\n" +
         "  -keypool=<n>           " + _("Set key pool size to <n> (default: 100)") + "\n" +
+        "  -falconkeypool=<n>     " + _("Set falcon key pool size to <n> (default: 42)") + "\n" +
         "  -rescan                " + _("Rescan the block chain for missing wallet transactions") + "\n" +
         "  -zapwallettxes         " + _("Clear list of wallet transactions (diagnostic tool; implies -rescan)") + "\n" +
         "  -salvagewallet         " + _("Attempt to recover private keys from a corrupt wallet.dat") + "\n" +
@@ -914,6 +915,11 @@ bool AppInit2()
             strErrors << _("Cannot generate default Falcon address") << "\n";
         else if (!pwalletMain->SetAddressBookName(falconAddress, ""))
             strErrors << _("Cannot write default address") << "\n";
+
+        // Pre-generate the falcon key pool so the very first wallet backup
+        // already covers future getnewaddress/falcon-change keys.
+        if (!pwalletMain->TopUpFalconKeyPool())
+            strErrors << _("Cannot initialize falcon keypool") << "\n";
     }
 
     printf("%s", strErrors.str().c_str());

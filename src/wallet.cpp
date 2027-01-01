@@ -221,7 +221,7 @@ bool CWallet::AddFalconKey(const CFalconKey& key, const CBitcoinAddress& address
     // record the birth time so the address shows up in GetAddresses()/
     // dumpwallet with its real creation time (same as EC keys in AddKey).
     // No SetAddressBookName here: callers that hand out a receiving address
-    // (getnewfalconaddress, address book page, importfalconkey) label it
+    // (getnewaddress, address book page, importfalconkey) label it
     // themselves, and change keys must stay out of the address book so
     // IsChange() can recognise falcon change outputs (same as EC AddKey).
     if (mapKeyMetadata.find(address) == mapKeyMetadata.end())
@@ -275,12 +275,21 @@ bool CWallet::GetFalconChangeScript(CScript& scriptChange, bool fFresh)
         // dedicated per-transaction change key (like the EC reserve key
         // pool): it never enters the address book, so its outputs are
         // correctly classified as change and coins do not pile up on a
-        // single reused address.
-        CFalconKey keyNew;
-        CBitcoinAddress addressNew;
-        if (!GenerateNewFalconKey(keyNew, addressNew))
-            return false;
-        keyID = keyNew.GetID();
+        // single reused address.  Reserve it from the falcon key pool when
+        // possible so that earlier wallet backups still contain the key;
+        // fall back to a fresh key when the pool is unavailable (locked
+        // wallet or empty pool).
+        CFalconKeyID keyPool;
+        if (ReserveFalconKeyFromPool(keyPool))
+            keyID = keyPool;
+        else
+        {
+            CFalconKey keyNew;
+            CBitcoinAddress addressNew;
+            if (!GenerateNewFalconKey(keyNew, addressNew))
+                return false;
+            keyID = keyNew.GetID();
+        }
     }
     else
     {
@@ -3243,6 +3252,95 @@ bool CWallet::GetKeyFromPool(CPubKey& result, bool fAllowReuse)
         result = keypool.vchPubKey;
     }
     return true;
+}
+
+bool CWallet::TopUpFalconKeyPool(unsigned int nSize)
+{
+    {
+        LOCK(cs_wallet);
+
+        if (IsLocked())
+            return false;
+
+        CWalletDB walletdb(strWalletFile);
+
+        uint64_t nTargetSize;
+        if (nSize > 0)
+            nTargetSize = nSize;
+        else
+            nTargetSize = std::max<uint64_t>(GetArg("-falconkeypool", 42), 0);
+
+        while (setFalconKeyPool.size() < nTargetSize)
+        {
+            uint64_t nEnd = 1;
+            if (!setFalconKeyPool.empty())
+                nEnd = *(--setFalconKeyPool.end()) + 1;
+
+            // GenerateNewFalconKey stores the key itself (AddFalconKey ->
+            // WriteFalconKey), so pool keys are covered by any wallet backup
+            // taken after this point.
+            CFalconKey keyNew;
+            CBitcoinAddress addressNew;
+            if (!GenerateNewFalconKey(keyNew, addressNew))
+                throw std::runtime_error("TopUpFalconKeyPool() : generating falcon key failed");
+            if (!walletdb.WriteFalconPool(nEnd, CFalconKeyPool(keyNew.GetID())))
+                throw std::runtime_error("TopUpFalconKeyPool() : writing falcon pool entry failed");
+            setFalconKeyPool.insert(nEnd);
+            printf("falconkeypool added key %" PRIu64 ", size=%" PRIszu "\n", nEnd, setFalconKeyPool.size());
+        }
+    }
+    return true;
+}
+
+bool CWallet::ReserveFalconKeyFromPool(CFalconKeyID& keyIDRet)
+{
+    {
+        LOCK(cs_wallet);
+
+        if (!IsLocked())
+            TopUpFalconKeyPool();
+
+        // Get the oldest key
+        if (setFalconKeyPool.empty())
+            return false;
+
+        CWalletDB walletdb(strWalletFile);
+
+        int64_t nIndex = *(setFalconKeyPool.begin());
+        setFalconKeyPool.erase(setFalconKeyPool.begin());
+
+        CFalconKeyPool keypool;
+        if (!walletdb.ReadFalconPool(nIndex, keypool))
+            throw std::runtime_error("ReserveFalconKeyFromPool() : read failed");
+        if (!walletdb.EraseFalconPool(nIndex))
+            throw std::runtime_error("ReserveFalconKeyFromPool() : erase failed");
+        if (!HaveFalconKey(keypool.keyID))
+            throw std::runtime_error("ReserveFalconKeyFromPool() : unknown falcon key in falcon key pool");
+
+        keyIDRet = keypool.keyID;
+
+        if (fDebug && GetBoolArg("-printkeypool"))
+            printf("falconkeypool reserve %" PRId64 "\n", nIndex);
+    }
+    return true;
+}
+
+void CWallet::GetFalconReserveKeys(std::set<CFalconKeyID>& setAddress) const
+{
+    setAddress.clear();
+
+    CWalletDB walletdb(strWalletFile);
+
+    LOCK2(cs_main, cs_wallet);
+    for (const int64_t& id : setFalconKeyPool)
+    {
+        CFalconKeyPool keypool;
+        if (!walletdb.ReadFalconPool(id, keypool))
+            throw std::runtime_error("GetFalconReserveKeys() : read failed");
+        if (!HaveFalconKey(keypool.keyID))
+            throw std::runtime_error("GetFalconReserveKeys() : unknown falcon key in falcon key pool");
+        setAddress.insert(keypool.keyID);
+    }
 }
 
 int64_t CWallet::GetOldestKeyPoolTime()
