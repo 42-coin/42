@@ -254,14 +254,26 @@ void AddressBookPage::on_newAddressButton_clicked()
         return;
     }
 
-    CFalconKey newFalconKey;
+    // Draw the key from the falcon key pool when possible so that earlier
+    // wallet backups still contain it (same as getnewaddress); fall back to
+    // a fresh key when the pool is empty.
     CBitcoinAddress newAddress;
-    if(!pwalletMain->GenerateNewFalconKey(newFalconKey, newAddress))
+    CFalconKeyID newKeyID;
+    if(pwalletMain->ReserveFalconKeyFromPool(newKeyID))
     {
-        QMessageBox::critical(this, tr("Error generating address"),
-                              tr("Failed to generate a Falcon-512 address."),
-                              QMessageBox::Ok, QMessageBox::Ok);
-        return;
+        CScript scriptRedeem = BuildFalconRedeemScript(newKeyID);
+        newAddress.SetFalconScriptID(scriptRedeem.GetID());
+    }
+    else
+    {
+        CFalconKey newFalconKey;
+        if(!pwalletMain->GenerateNewFalconKey(newFalconKey, newAddress))
+        {
+            QMessageBox::critical(this, tr("Error generating address"),
+                                  tr("Failed to generate a Falcon-512 address."),
+                                  QMessageBox::Ok, QMessageBox::Ok);
+            return;
+        }
     }
 
     {
