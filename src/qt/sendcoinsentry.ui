@@ -90,7 +90,7 @@
      <item>
       <widget class="QValidatedLineEdit" name="payTo" native="true">
        <property name="toolTip">
-        <string>The address to send the payment to  (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</string>
+        <string>The address to send the payment to  (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</string>
        </property>
        <property name="maxLength" stdset="0">
         <number>100</number>

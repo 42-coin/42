@@ -35,7 +35,7 @@
      <item>
       <widget class="QValidatedLineEdit" name="addressIn">
        <property name="toolTip">
-        <string>The address for authentification (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</string>
+        <string>The address for authentification (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</string>
        </property>
        <property name="maxLength">
         <number>34</number>

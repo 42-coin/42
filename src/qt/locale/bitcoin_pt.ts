@@ -2698,8 +2698,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
         <translation>Assinaturas - Assinar / Verificar uma mensagem</translation>
     </message>
     <message>
-        <source>The address to sign the message with (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>O endereço com o qual assinar a mensagem (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>The address to sign the message with (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>O endereço com o qual assinar a mensagem (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="48"/>
@@ -2727,8 +2727,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="38"/>
-        <source>The address for authentification (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>O endereço para autenticação (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>The address for authentification (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>O endereço para autenticação (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
     <message>
         <location filename="../forms/secondauthdialog.ui" line="79"/>
@@ -2776,8 +2776,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="29"/>
-        <source>Enter a 42 address (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>Introduza um endereço 42 (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>Enter a 42 address (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>Introduza um endereço 42 (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
     <message>
         <location filename="../secondauthdialog.cpp" line="30"/>
@@ -2984,8 +2984,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
     </message>
     <message>
         <location filename="../sendcoinsdialog.cpp" line="43"/>
-        <source>Enter a 42 address (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>Introduza um endereço 42 (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>Enter a 42 address (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>Introduza um endereço 42 (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
     <message>
         <location filename="../sendcoinsdialog.cpp" line="57"/>
@@ -3119,8 +3119,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
     </message>
     <message>
         <location filename="../forms/sendcoinsentry.ui" line="93"/>
-        <source>The address to send the payment to  (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>O endereço para o qual enviar o pagamento  (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>The address to send the payment to  (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>O endereço para o qual enviar o pagamento  (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
     <message>
         <location filename="../forms/sendcoinsentry.ui" line="103"/>
@@ -3149,8 +3149,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
     </message>
     <message>
         <location filename="../sendcoinsentry.cpp" line="26"/>
-        <source>Enter a 42 address (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>Introduza um endereço 42 (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>Enter a 42 address (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>Introduza um endereço 42 (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
 </context>
 <context>
@@ -3173,8 +3173,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
     </message>
     <message>
         <location filename="../forms/signverifymessagedialog.ui" line="51"/>
-        <source>The address to sign the message with (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>O endereço com o qual assinar a mensagem (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>The address to sign the message with (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>O endereço com o qual assinar a mensagem (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
     <message>
         <location filename="../forms/signverifymessagedialog.ui" line="61"/>
@@ -3237,8 +3237,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
     </message>
     <message>
         <location filename="../forms/signverifymessagedialog.ui" line="254"/>
-        <source>The address the message was signed with (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>O endereço com o qual a mensagem foi assinada (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>The address the message was signed with (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>O endereço com o qual a mensagem foi assinada (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
     <message>
         <location filename="../forms/signverifymessagedialog.ui" line="294"/>
@@ -3253,8 +3253,8 @@ Reduza o número de endereços envolvidos na criação do endereço.</translatio
     <message>
         <location filename="../signverifymessagedialog.cpp" line="29"/>
         <location filename="../signverifymessagedialog.cpp" line="32"/>
-        <source>Enter a 42 address (e.g. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</source>
-        <translation>Introduza um endereço 42 (por ex. 4VsEs7wqRpoiTpmqViWRtse1P3CNgvBw4g)</translation>
+        <source>Enter a 42 address (e.g. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</source>
+        <translation>Introduza um endereço 42 (por ex. fLg7bQFvXmpPdt2UshjsSh2VmNg81M1SaV)</translation>
     </message>
     <message>
         <location filename="../signverifymessagedialog.cpp" line="30"/>
