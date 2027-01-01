@@ -3108,6 +3108,14 @@ bool CWallet::NewKeyPool(unsigned int nSize)
 {
     {
         LOCK(cs_wallet);
+
+        // The EC key pool has no consumers in the falcon zone: change goes to
+        // falcon addresses, coinstake reuses the kernel script, and
+        // getnewaddress issues falcon keys from the falcon key pool.  Don't
+        // pile up EC keys that can never be used there.
+        if (IsFalconZoneActive(GetAdjustedTime()))
+            return true;
+
         CWalletDB walletdb(strWalletFile);
         for (int64_t nIndex : setKeyPool)
             walletdb.ErasePool(nIndex);
@@ -3137,6 +3145,12 @@ bool CWallet::TopUpKeyPool(unsigned int nSize)
 {
     {
         LOCK(cs_wallet);
+
+        // The EC key pool has no consumers in the falcon zone (see
+        // NewKeyPool); keep the pool empty instead of hoarding EC keys that
+        // can never receive or spend anything there.
+        if (IsFalconZoneActive(GetAdjustedTime()))
+            return true;
 
         if (IsLocked())
             return false;

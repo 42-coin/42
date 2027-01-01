@@ -1541,6 +1541,18 @@ Value keypoolrefill(const Array& params, bool fHelp)
 
     EnsureWalletIsUnlocked();
 
+    // In the falcon zone the EC key pool is not maintained; refill the
+    // falcon key pool instead.
+    if (IsFalconZoneActive(GetAdjustedTime()))
+    {
+        pwalletMain->TopUpFalconKeyPool(nSize);
+
+        if (pwalletMain->GetFalconKeyPoolSize() < nSize)
+            throw JSONRPCError(RPC_WALLET_ERROR, "Error refreshing keypool.");
+
+        return Value::null;
+    }
+
     pwalletMain->TopUpKeyPool(nSize);
 
     if (pwalletMain->GetKeyPoolSize() < nSize)
@@ -1568,6 +1580,18 @@ Value keypoolreset(const Array& params, bool fHelp)
 
     EnsureWalletIsUnlocked();
 
+    // In the falcon zone the EC key pool is not maintained; refill the
+    // falcon key pool instead.
+    if (IsFalconZoneActive(GetAdjustedTime()))
+    {
+        pwalletMain->TopUpFalconKeyPool(nSize);
+
+        if (pwalletMain->GetFalconKeyPoolSize() < nSize)
+            throw JSONRPCError(RPC_WALLET_ERROR, "Error refreshing keypool.");
+
+        return Value::null;
+    }
+
     pwalletMain->NewKeyPool(nSize);
 
     if (pwalletMain->GetKeyPoolSize() < nSize)
@@ -1583,6 +1607,7 @@ void ThreadTopUpKeyPool(void* parg)
     RenameThread("42-key-top");
 
     pwalletMain->TopUpKeyPool();
+    pwalletMain->TopUpFalconKeyPool();
 }
 
 void ThreadCleanWalletPassphrase(void* parg)
